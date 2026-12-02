@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { motion, useMotionValue, useSpring, useTransform, AnimatePresence } from "framer-motion";
-import { Crosshair, Eye, Settings, Shield, Database, Zap, Box, Palette, Globe, Plus, Trash2, FolderOpen, RotateCcw } from "lucide-react";
+import { Crosshair, Eye, Settings, Shield, Database, Zap, Box, Palette, Globe, Plus, Trash2, FolderOpen, RotateCcw, X } from "lucide-react";
 import Image from "next/image";
 
 // --- DEEP & CALM LUXURY SOUND SYNTHESIZER ---
@@ -42,6 +42,70 @@ const playSound = (type: 'hover' | 'tab' | 'toggle') => {
     else if (type === 'toggle') createDeepSound(150, 80, 0.15, 0.08);
   } catch (e) {}
 };
+
+// --- PRODUCT DATA ---
+const PRODUCTS = [
+  {
+    id: "cs2",
+    name: "Counter-Strike 2",
+    tag: "UNDETECTED",
+    tagColor: "text-emerald-400",
+    line: "External. Signature-less. Manual map.",
+    features: [
+      "Aimbot — smooth, FOV, bone priority",
+      "ESP — skeleton, box, health, radar",
+      "Triggerbot with delay variance",
+      "Bunnyhop, no-flash, no-recoil",
+      "Humanizer curve on every aim path",
+    ],
+    notes: "VAC undetected. Avoid Overwatch servers. Last patch 6h ago.",
+  },
+  {
+    id: "fivem",
+    name: "FiveM",
+    tag: "UNDETECTED",
+    tagColor: "text-emerald-400",
+    line: "Server-side aware. Vanilla safe.",
+    features: [
+      "ESP — players, vehicles, loot",
+      "Godmode, teleport, vehicle spawner",
+      "Money drop on unsecured servers",
+      "Speed, fly, noclip",
+      "Per-server config switching",
+    ],
+    notes: "Works on vanilla servers. FiveGuard / txAdmin may flag. Use config presets.",
+  },
+  {
+    id: "roblox",
+    name: "Roblox",
+    tag: "UPDATING",
+    tagColor: "text-yellow-400",
+    line: "External. Byfron-aware.",
+    features: [
+      "Silent aim, ESP, fly, speed",
+      "Teleport, auto-farm, hitbox expander",
+      "No DLL — pure external injector",
+      "HWID locked license",
+      "Script hub for popular games",
+    ],
+    notes: "Byfron patch under work. External only. ETA 24h.",
+  },
+  {
+    id: "fortnite",
+    name: "Fortnite",
+    tag: "UNDETECTED",
+    tagColor: "text-emerald-400",
+    line: "EAC / BE aware. Windows only.",
+    features: [
+      "Aimbot — silent, FOV, prediction",
+      "ESP — box, skeleton, distance, loot",
+      "No-recoil, no-spread, instant build",
+      "HWID lock, no spoofer needed",
+      "Stream-proof overlay",
+    ],
+    notes: "Undetected on current EAC build. Last patch 3h ago.",
+  },
+];
 
 // --- COMPONENTS ---
 
@@ -161,6 +225,11 @@ export default function Home() {
   const [menuKeybind, setMenuKeybind] = useState("INSERT");
   const [isMenuListening, setIsMenuListening] = useState(false);
 
+  // --- PRODUCT SHOWCASE STATE ---
+  const [productsOpen, setProductsOpen] = useState(false);
+  const [hoveredProduct, setHoveredProduct] = useState<string | null>(null);
+  const [selectedProduct, setSelectedProduct] = useState<typeof PRODUCTS[0] | null>(null);
+
   useEffect(() => {
     const timer = setTimeout(() => { setIsLoading(false); }, 2500); 
     return () => clearTimeout(timer);
@@ -197,6 +266,17 @@ export default function Home() {
     return () => { window.removeEventListener("keydown", handleKeyDown); window.removeEventListener("mousedown", handleMouseDown); window.removeEventListener("contextmenu", preventContextMenu); };
   }, [isListening, isMenuListening]);
 
+  useEffect(() => {
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        if (selectedProduct) setSelectedProduct(null);
+        else if (productsOpen) setProductsOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleEsc);
+    return () => window.removeEventListener("keydown", handleEsc);
+  }, [productsOpen, selectedProduct]);
+
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const mouseXSpring = useSpring(x, { stiffness: 300, damping: 20 });
@@ -223,6 +303,12 @@ export default function Home() {
 
   const handleDeleteConfig = (id: string, name: string) => {
     setConfigs(configs.filter(c => c.id !== id)); addToast(`Config "${name}" deleted`); playSound('toggle');
+  };
+
+  const toggleProducts = () => {
+    playSound('tab');
+    setSelectedProduct(null);
+    setProductsOpen(prev => !prev);
   };
 
   const navItems = [
@@ -276,12 +362,29 @@ export default function Home() {
       {/* CHARACTER SLIDES IN FROM LEFT */}
       <motion.div 
         initial={{ x: -100, opacity: 0 }}
-        animate={{ x: isLoading ? -100 : 0, opacity: isLoading ? 0 : 0.8 }}
+        animate={{ x: isLoading ? -100 : 0, opacity: isLoading ? 0 : (productsOpen ? 0.25 : 0.8) }}
         transition={{ duration: 1.2, delay: 0.2, ease: "easeOut" }}
         className="absolute left-0 bottom-0 w-[50%] h-full z-0 pointer-events-none"
       >
         <Image src="/character.png" alt="Character" fill className="object-cover object-left-bottom [mask-image:linear-gradient(to_right,rgba(0,0,0,1)_40%,rgba(0,0,0,0))]" />
       </motion.div>
+
+      {/* HOVER BLOOM — ghost behind panel */}
+      <AnimatePresence>
+        {hoveredProduct && productsOpen && (
+          <motion.div
+            key={hoveredProduct}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.5 }}
+            className="absolute left-0 bottom-0 w-[60%] h-full z-0 pointer-events-none"
+            style={{
+              background: "radial-gradient(circle at 30% 80%, rgba(255,255,255,0.08), transparent 60%)",
+            }}
+          />
+        )}
+      </AnimatePresence>
 
       {/* NAVBAR SPRINGS DOWN */}
       <motion.nav 
@@ -293,7 +396,7 @@ export default function Home() {
         <Image src="/logo-text.png" alt="7purge" width={165} height={41} className="object-contain" />
         <div className="flex gap-6 text-sm font-brand font-semibold tracking-widest text-muted uppercase">
           <a href="#" onMouseEnter={() => playSound('hover')} onClick={() => playSound('tab')} className="hover:text-white transition-colors">Requirements</a>
-          <a href="#" onMouseEnter={() => playSound('hover')} onClick={() => playSound('tab')} className="hover:text-white transition-colors">Products</a>
+          <button onMouseEnter={() => playSound('hover')} onClick={toggleProducts} className={`hover:text-white transition-colors uppercase font-brand font-semibold tracking-widest text-sm ${productsOpen ? 'text-white' : ''}`}>Products</button>
           <a href="#" onMouseEnter={() => playSound('hover')} onClick={() => playSound('tab')} className="hover:text-white transition-colors">Discord</a>
         </div>
       </motion.nav>
@@ -302,13 +405,14 @@ export default function Home() {
       <motion.div
         initial={{ opacity: 0, y: 100, scale: 0.85, rotateZ: -3 }}
         animate={{ 
-          opacity: isLoading ? 0 : 1, 
-          y: isLoading ? 100 : 0, 
-          scale: isLoading ? 0.85 : 1, 
-          rotateZ: isLoading ? -3 : 0 
+          opacity: isLoading ? 0 : (productsOpen ? 0.15 : 1),
+          y: isLoading ? 100 : (productsOpen ? 60 : 0),
+          scale: isLoading ? 0.85 : (productsOpen ? 0.92 : 1),
+          rotateZ: isLoading ? -3 : 0
         }}
         transition={{ type: "spring", stiffness: 70, damping: 15, delay: 0.5 }}
         className="relative ml-[32%] mt-12 z-10"
+        style={{ pointerEvents: productsOpen ? "none" : "auto" }}
       >
         {/* ACTUAL 3D TILT PANEL */}
         <motion.div 
@@ -479,6 +583,114 @@ export default function Home() {
           </div>
         </motion.div>
       </motion.div>
+
+      {/* --- PRODUCT STRIP (slides up from bottom) --- */}
+      <AnimatePresence>
+        {productsOpen && (
+          <motion.div
+            initial={{ y: 120, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 120, opacity: 0 }}
+            transition={{ type: "spring", stiffness: 80, damping: 18 }}
+            className="absolute bottom-16 left-0 w-full z-30 px-12"
+          >
+            <div className="flex items-end justify-center gap-10">
+              {PRODUCTS.map((p, i) => (
+                <motion.button
+                  key={p.id}
+                  initial={{ opacity: 0, y: 30 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.1 + i * 0.06 }}
+                  onMouseEnter={() => { playSound('hover'); setHoveredProduct(p.id); }}
+                  onMouseLeave={() => setHoveredProduct(null)}
+                  onClick={() => { playSound('tab'); setSelectedProduct(p); }}
+                  className="group flex flex-col items-center gap-1 focus:outline-none"
+                >
+                  <span className={`text-[10px] font-mono tracking-[0.3em] uppercase transition-opacity duration-300 ${hoveredProduct === p.id ? 'opacity-100' : 'opacity-0'} ${p.tagColor}`}>
+                    {p.tag}
+                  </span>
+                  <span className={`font-brand font-bold text-2xl tracking-widest uppercase transition-all duration-300 ${hoveredProduct === p.id ? 'text-white scale-105' : 'text-zinc-700'}`}>
+                    {p.name}
+                  </span>
+                </motion.button>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* --- DOSSIER OVERLAY --- */}
+      <AnimatePresence>
+        {selectedProduct && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.35 }}
+            className="fixed inset-0 z-[80] bg-black/95 backdrop-blur-sm"
+            onClick={() => setSelectedProduct(null)}
+          >
+            <motion.div
+              initial={{ x: "100%", opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              exit={{ x: "100%", opacity: 0 }}
+              transition={{ type: "spring", stiffness: 90, damping: 20 }}
+              onClick={(e) => e.stopPropagation()}
+              className="absolute right-0 top-0 h-full w-full max-w-[560px] bg-black border-l border-zinc-900 p-12 flex flex-col"
+            >
+              <button
+                onClick={() => { playSound('toggle'); setSelectedProduct(null); }}
+                onMouseEnter={() => playSound('hover')}
+                className="absolute top-8 right-8 text-zinc-600 hover:text-white transition-colors"
+              >
+                <X size={20} />
+              </button>
+
+              <div className="flex flex-col gap-1">
+                <span className={`text-[10px] font-mono tracking-[0.3em] uppercase ${selectedProduct.tagColor}`}>
+                  {selectedProduct.tag}
+                </span>
+                <h2 className="font-brand font-bold text-4xl tracking-widest uppercase text-white mt-2">
+                  {selectedProduct.name}
+                </h2>
+                <p className="text-sm text-zinc-500 font-mono mt-2">{selectedProduct.line}</p>
+              </div>
+
+              <div className="h-px w-12 bg-zinc-800 my-8" />
+
+              <div className="flex flex-col gap-3">
+                {selectedProduct.features.map((f, i) => (
+                  <motion.div
+                    key={i}
+                    initial={{ opacity: 0, x: 20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.15 + i * 0.05 }}
+                    className="flex items-start gap-3"
+                  >
+                    <span className="text-zinc-700 font-mono text-xs mt-1">0{i + 1}</span>
+                    <span className="text-sm text-zinc-300">{f}</span>
+                  </motion.div>
+                ))}
+              </div>
+
+              <div className="h-px w-full bg-zinc-900 my-8" />
+
+              <p className="text-xs text-zinc-600 font-mono leading-relaxed">{selectedProduct.notes}</p>
+
+              <div className="mt-auto pt-8">
+                <button
+                  onClick={() => { playSound('tab'); window.open("https://discord.gg/", "_blank"); }}
+                  onMouseEnter={() => playSound('hover')}
+                  className="group flex items-center gap-3 text-zinc-400 hover:text-white transition-colors"
+                >
+                  <span className="text-xs font-mono tracking-[0.2em] uppercase">Acquire via Discord</span>
+                  <span className="w-8 h-px bg-zinc-700 group-hover:bg-white transition-colors" />
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <div className="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none">
         <AnimatePresence>
