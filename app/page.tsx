@@ -11,11 +11,17 @@ export default function Home() {
   const x = useMotionValue(0);
   const y = useMotionValue(0);
 
-  const mouseXSpring = useSpring(x, { stiffness: 150, damping: 20 });
-  const mouseYSpring = useSpring(y, { stiffness: 150, damping: 20 });
+  // Increased stiffness and lowered damping for a faster, snappier reaction
+  const mouseXSpring = useSpring(x, { stiffness: 300, damping: 20 });
+  const mouseYSpring = useSpring(y, { stiffness: 300, damping: 20 });
 
-  const rotateX = useTransform(mouseYSpring, [-0.5, 0.5], ["15deg", "-15deg"]);
-  const rotateY = useTransform(mouseXSpring, [-0.5, 0.5], ["-15deg", "15deg"]);
+  // Increased tilt to 22 degrees for a more dramatic swing
+  const rotateX = useTransform(mouseYSpring, [-0.5, 0.5], ["22deg", "-22deg"]);
+  const rotateY = useTransform(mouseXSpring, [-0.5, 0.5], ["-22deg", "22deg"]);
+  
+  // Optional: Add a subtle translate so the panel follows the mouse slightly
+  const translateX = useTransform(mouseXSpring, [-0.5, 0.5], ["-15px", "15px"]);
+  const translateY = useTransform(mouseYSpring, [-0.5, 0.5], ["-15px", "15px"]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -130,8 +136,15 @@ export default function Home() {
       </nav>
 
       <motion.div 
-        style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-        className="glass-panel rounded-2xl w-[900px] h-[480px] flex flex-col overflow-hidden z-10 relative ml-[15%] mt-12 shadow-2xl"
+        style={{ 
+          rotateX, 
+          rotateY, 
+          x: translateX, 
+          y: translateY,
+          transformStyle: "preserve-3d" 
+        }}
+        // Moved right using ml-[32%]
+        className="glass-panel rounded-2xl w-[900px] h-[480px] flex flex-col overflow-hidden z-10 relative ml-[32%] mt-12 shadow-2xl"
       >
         <div className="w-full h-10 flex items-center justify-end px-4 gap-3 border-b border-border/50 bg-panel/50">
           <div className="w-3 h-3 rounded-full bg-zinc-600 hover:bg-zinc-400 cursor-pointer transition-colors" />
