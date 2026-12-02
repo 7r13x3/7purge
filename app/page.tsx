@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, ReactNode, MouseEvent } from "react";
 import { motion, useMotionValue, useSpring, useTransform, AnimatePresence } from "framer-motion";
-import { Crosshair, Eye, Settings, Shield, Database, Zap, Box, Palette, Plus, Trash2, FolderOpen, RotateCcw, X, Cpu, HardDrive, Monitor, Terminal } from "lucide-react";
+import { Crosshair, Eye, Settings, Shield, Database, Zap, Box, Palette, Plus, Trash2, FolderOpen, RotateCcw, X, Cpu, HardDrive, Monitor, Terminal, Fingerprint, Lock } from "lucide-react";
 import Image from "next/image";
 
 // --- DEEP & CALM LUXURY SOUND SYNTHESIZER ---
@@ -114,6 +114,21 @@ const PRODUCTS: Product[] = [
       "Stream-proof overlay",
     ],
     notes: "EAC build. Last patch 3h ago.",
+  },
+  {
+    id: "spoofer",
+    name: "7purge Spoofer",
+    tag: "STABLE",
+    tagColor: "text-emerald-400",
+    line: "Permanent hardware clean.",
+    features: [
+      "Disk serial, MAC, SMBIOS spoof",
+      "GPU UUID + volume ID + TPM bypass",
+      "Registry key scrub + trace cleaner",
+      "Vanguard / EAC / BE / VAC safe",
+      "One-time use per key, permanent clean",
+    ],
+    notes: "Run before reinstall. Antivirus off. One clean per key.",
   },
 ];
 
@@ -414,12 +429,12 @@ export default function Home() {
         initial={{ y: -100, opacity: 0 }}
         animate={{ y: isLoading ? -100 : 0, opacity: isLoading ? 0 : 1 }}
         transition={{ type: "spring", stiffness: 100, damping: 20, delay: 0.4 }}
-        className="absolute top-0 left-0 w-full p-6 flex justify-between items-center z-50"
+        className="absolute top-0 left-0 w-full p-6 flex justify-between items-center z-[200]"
       >
         <Image src="/logo-text.png" alt="7purge" width={165} height={41} className="object-contain" />
         <div className="flex gap-6 text-sm font-brand font-semibold tracking-widest text-muted uppercase">
-          <button onMouseEnter={() => playSound('hover')} onClick={toggleRequirements} className={`hover:text-white transition-colors uppercase font-brand font-semibold tracking-widest text-sm ${requirementsOpen ? 'text-white' : ''}`}>Requirements</button>
-          <button onMouseEnter={() => playSound('hover')} onClick={toggleProducts} className={`hover:text-white transition-colors uppercase font-brand font-semibold tracking-widest text-sm ${productsOpen ? 'text-white' : ''}`}>Products</button>
+          <button onMouseEnter={() => playSound('hover')} onClick={toggleRequirements} className={`hover:text-white transition-colors uppercase font-brand font-semibold tracking-widest text-sm focus:outline-none ${requirementsOpen ? 'text-white' : ''}`}>Requirements</button>
+          <button onMouseEnter={() => playSound('hover')} onClick={toggleProducts} className={`hover:text-white transition-colors uppercase font-brand font-semibold tracking-widest text-sm focus:outline-none ${productsOpen ? 'text-white' : ''}`}>Products</button>
           <a href="#" onMouseEnter={() => playSound('hover')} onClick={() => playSound('tab')} className="hover:text-white transition-colors">Discord</a>
         </div>
       </motion.nav>
@@ -607,7 +622,7 @@ export default function Home() {
         </motion.div>
       </motion.div>
 
-      {/* --- REQUIREMENTS OVERLAY (MASSIVE DARK TERMINAL) --- */}
+      {/* --- REQUIREMENTS OVERLAY (FIXED Z-INDEX & ANIMATION) --- */}
       <AnimatePresence>
         {requirementsOpen && (
           <motion.div
@@ -615,7 +630,7 @@ export default function Home() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.4 }}
-            className="fixed inset-0 z-[70] bg-[#020202]"
+            className="fixed inset-0 z-[250] bg-[#020202]"
           >
             {/* Background Art / Watermark */}
             <div className="absolute inset-0 pointer-events-none opacity-5 flex items-center justify-center overflow-hidden">
@@ -633,16 +648,16 @@ export default function Home() {
             <div className="absolute inset-0 pointer-events-none opacity-10" style={{ backgroundImage: "repeating-linear-gradient(0deg, transparent, transparent 2px, #000 2px, #000 4px)" }} />
 
             <motion.div
-              initial={{ clipPath: "inset(0 0 100% 0)" }}
-              animate={{ clipPath: "inset(0 0 0% 0)" }}
-              exit={{ clipPath: "inset(0 0 100% 0)" }}
-              transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-              className="relative w-full h-full flex flex-col justify-center px-24 max-w-6xl mx-auto z-10"
+              initial={{ opacity: 0, y: 40 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 40 }}
+              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+              className="relative w-full h-full flex flex-col justify-center px-24 max-w-7xl mx-auto z-10 overflow-y-auto py-24"
             >
               <button
                 onClick={() => { playSound('toggle'); setRequirementsOpen(false); }}
                 onMouseEnter={() => playSound('hover')}
-                className="absolute top-12 right-12 text-zinc-600 hover:text-white transition-colors"
+                className="absolute top-8 right-8 text-zinc-600 hover:text-white transition-colors z-20"
               >
                 <X size={24} />
               </button>
@@ -650,7 +665,7 @@ export default function Home() {
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3 }}
+                transition={{ delay: 0.2 }}
               >
                 <div className="flex items-center gap-3 mb-2">
                   <Terminal size={16} className="text-zinc-500" />
@@ -664,7 +679,7 @@ export default function Home() {
               <div className="grid grid-cols-2 gap-x-24 gap-y-12">
                 {/* CPU */}
                 <motion.div 
-                  initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.4 }}
+                  initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.3 }}
                   className="group"
                 >
                   <div className="flex items-center gap-3 mb-3 border-b border-zinc-800 pb-2">
@@ -673,13 +688,13 @@ export default function Home() {
                   </div>
                   <p className="font-mono text-sm text-zinc-500 group-hover:text-zinc-300 transition-colors mb-2">Intel Core i5-8400 / Ryzen 5 2600</p>
                   <div className="w-full h-1 bg-zinc-900 overflow-hidden">
-                     <motion.div initial={{ width: 0 }} animate={{ width: "100%" }} transition={{ delay: 0.6, duration: 1 }} className="h-full bg-zinc-700" />
+                     <motion.div initial={{ width: 0 }} animate={{ width: "100%" }} transition={{ delay: 0.5, duration: 1 }} className="h-full bg-zinc-700" />
                   </div>
                 </motion.div>
 
                 {/* RAM */}
                 <motion.div 
-                  initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.45 }}
+                  initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.35 }}
                   className="group"
                 >
                   <div className="flex items-center gap-3 mb-3 border-b border-zinc-800 pb-2">
@@ -688,13 +703,13 @@ export default function Home() {
                   </div>
                   <p className="font-mono text-sm text-zinc-500 group-hover:text-zinc-300 transition-colors mb-2">8 GB DDR4 Minimum</p>
                   <div className="w-full h-1 bg-zinc-900 overflow-hidden">
-                     <motion.div initial={{ width: 0 }} animate={{ width: "80%" }} transition={{ delay: 0.65, duration: 1 }} className="h-full bg-zinc-700" />
+                     <motion.div initial={{ width: 0 }} animate={{ width: "80%" }} transition={{ delay: 0.55, duration: 1 }} className="h-full bg-zinc-700" />
                   </div>
                 </motion.div>
 
                 {/* GPU */}
                 <motion.div 
-                  initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.5 }}
+                  initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.4 }}
                   className="group"
                 >
                   <div className="flex items-center gap-3 mb-3 border-b border-zinc-800 pb-2">
@@ -703,13 +718,13 @@ export default function Home() {
                   </div>
                   <p className="font-mono text-sm text-zinc-500 group-hover:text-zinc-300 transition-colors mb-2">GTX 1060 / RX 580 (DirectX 11+)</p>
                   <div className="w-full h-1 bg-zinc-900 overflow-hidden">
-                     <motion.div initial={{ width: 0 }} animate={{ width: "90%" }} transition={{ delay: 0.7, duration: 1 }} className="h-full bg-zinc-700" />
+                     <motion.div initial={{ width: 0 }} animate={{ width: "90%" }} transition={{ delay: 0.6, duration: 1 }} className="h-full bg-zinc-700" />
                   </div>
                 </motion.div>
 
                 {/* OS */}
                 <motion.div 
-                  initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.55 }}
+                  initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.45 }}
                   className="group"
                 >
                   <div className="flex items-center gap-3 mb-3 border-b border-zinc-800 pb-2">
@@ -718,14 +733,63 @@ export default function Home() {
                   </div>
                   <p className="font-mono text-sm text-zinc-500 group-hover:text-zinc-300 transition-colors mb-2">Windows 10 / 11 (64-bit)</p>
                   <div className="w-full h-1 bg-zinc-900 overflow-hidden">
-                     <motion.div initial={{ width: 0 }} animate={{ width: "100%" }} transition={{ delay: 0.75, duration: 1 }} className="h-full bg-zinc-700" />
+                     <motion.div initial={{ width: 0 }} animate={{ width: "100%" }} transition={{ delay: 0.65, duration: 1 }} className="h-full bg-zinc-700" />
                   </div>
                 </motion.div>
               </div>
 
+              {/* --- 7PURGE SPOOFER PRESENTATION BLOCK --- */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.7 }}
+                className="mt-16 border border-zinc-800/50 bg-[#050505] p-8 relative overflow-hidden group hover:border-zinc-700/50 transition-colors"
+              >
+                <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
+                  <Fingerprint size={120} className="text-white" />
+                </div>
+                
+                <div className="flex items-start justify-between relative z-10">
+                  <div>
+                    <div className="flex items-center gap-2 mb-1">
+                      <Lock size={14} className="text-emerald-400" />
+                      <span className="text-[10px] font-mono tracking-[0.3em] text-emerald-400 uppercase">Stable Build</span>
+                    </div>
+                    <h2 className="font-brand font-black text-3xl tracking-tighter uppercase text-white">7purge Spoofer</h2>
+                    <p className="text-xs text-zinc-500 font-mono mt-2 tracking-wider">Permanent hardware clean. Vanguard, EAC, BE, VAC safe.</p>
+                  </div>
+                  <button
+                    onClick={() => { playSound('tab'); setRequirementsOpen(false); setProductsOpen(true); }}
+                    onMouseEnter={() => playSound('hover')}
+                    className="px-6 py-3 border border-zinc-700 hover:border-white text-zinc-400 hover:text-white font-mono text-[10px] tracking-[0.2em] uppercase transition-colors mt-2"
+                  >
+                    View Product
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-4 gap-4 mt-8 relative z-10">
+                  <div className="border-l border-zinc-800 pl-3">
+                    <p className="text-[10px] text-zinc-600 font-mono mb-1">DISK</p>
+                    <p className="text-xs text-zinc-300 font-mono">Serial + Volume</p>
+                  </div>
+                  <div className="border-l border-zinc-800 pl-3">
+                    <p className="text-[10px] text-zinc-600 font-mono mb-1">MAC</p>
+                    <p className="text-xs text-zinc-300 font-mono">All Adapters</p>
+                  </div>
+                  <div className="border-l border-zinc-800 pl-3">
+                    <p className="text-[10px] text-zinc-600 font-mono mb-1">SMBIOS</p>
+                    <p className="text-xs text-zinc-300 font-mono">UUID + Serial</p>
+                  </div>
+                  <div className="border-l border-zinc-800 pl-3">
+                    <p className="text-[10px] text-zinc-600 font-mono mb-1">TRACE</p>
+                    <p className="text-xs text-zinc-300 font-mono">Registry Clean</p>
+                  </div>
+                </div>
+              </motion.div>
+
               <motion.div 
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9 }}
-                className="mt-16 flex items-center justify-between border-t border-zinc-900 pt-6"
+                className="mt-12 flex items-center justify-between border-t border-zinc-900 pt-6"
               >
                 <p className="text-[10px] font-mono text-zinc-600 uppercase tracking-widest">
                   Anti-cheat bypass requires Secure Boot / TPM 2.0 disabled.
@@ -747,7 +811,7 @@ export default function Home() {
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 120, opacity: 0 }}
             transition={{ type: "spring", stiffness: 80, damping: 18 }}
-            className="absolute bottom-16 left-0 w-full z-30 px-12"
+            className="absolute bottom-16 left-0 w-full z-[250] px-12"
           >
             <div className="flex items-end justify-center gap-10">
               {PRODUCTS.map((p, i) => (
@@ -764,7 +828,7 @@ export default function Home() {
                   <span className={`text-[10px] font-mono tracking-[0.3em] uppercase transition-opacity duration-300 ${hoveredProduct === p.id ? 'opacity-100' : 'opacity-0'} ${p.tagColor}`}>
                     {p.tag}
                   </span>
-                  <span className={`font-brand font-bold text-2xl tracking-widest uppercase transition-all duration-300 ${hoveredProduct === p.id ? 'text-white scale-105' : 'text-zinc-700'}`}>
+                  <span className={`font-brand font-bold text-xl tracking-widest uppercase transition-all duration-300 ${hoveredProduct === p.id ? 'text-white scale-105' : 'text-zinc-700'}`}>
                     {p.name}
                   </span>
                 </motion.button>
@@ -782,7 +846,7 @@ export default function Home() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.35 }}
-            className="fixed inset-0 z-[80] bg-black/95 backdrop-blur-md"
+            className="fixed inset-0 z-[300] bg-black/95 backdrop-blur-md"
             onClick={() => setSelectedProduct(null)}
           >
             <motion.div
@@ -888,7 +952,7 @@ export default function Home() {
         )}
       </AnimatePresence>
 
-      <div className="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none">
+      <div className="fixed bottom-6 right-6 z-[400] flex flex-col gap-2 pointer-events-none">
         <AnimatePresence>
           {toasts.map((toast) => (
             <motion.div key={toast.id} initial={{ opacity: 0, x: 20, scale: 0.95 }} animate={{ opacity: 1, x: 0, scale: 1 }} exit={{ opacity: 0, x: 10, scale: 0.95 }} className="bg-[#18181b]/90 border border-zinc-800 text-zinc-200 text-[11px] font-medium px-3 py-2 rounded-md shadow-lg flex items-center gap-2 backdrop-blur-md">
