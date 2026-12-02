@@ -126,12 +126,12 @@ interface DiagNode {
 }
 
 const DIAG_NODES: DiagNode[] = [
-  { id: "n1", code: "Processor", spec: "Intel Core i5-8400 / Ryzen 5 2600", status: "PASSED" },
-  { id: "n2", code: "Memory", spec: "8 GB DDR4 Minimum", status: "PASSED" },
-  { id: "n3", code: "Graphics", spec: "GTX 1060 / RX 580 (DX11+)", status: "PASSED" },
-  { id: "n4", code: "OS Version", spec: "Windows 10 / 11 (64-bit)", status: "WARNING" },
-  { id: "n5", code: "Hypervisor", spec: "HYPER-V / VBS Disabled", status: "REQUIRED" },
-  { id: "n6", code: "Driver Path", spec: "Ring-0 Manual Map", status: "REQUIRED" },
+  { id: "n1", code: "01 / Processor", spec: "Intel Core i5-8400 / Ryzen 5 2600", status: "PASSED" },
+  { id: "n2", code: "02 / Memory", spec: "8 GB DDR4 Minimum", status: "PASSED" },
+  { id: "n3", code: "03 / Graphics", spec: "GTX 1060 / RX 580 (DX11+)", status: "PASSED" },
+  { id: "n4", code: "04 / OS Version", spec: "Windows 10 / 11 (64-bit)", status: "WARNING" },
+  { id: "n5", code: "05 / Hypervisor", spec: "HYPER-V / VBS Disabled", status: "REQUIRED" },
+  { id: "n6", code: "06 / Driver Path", spec: "Ring-0 Manual Map", status: "REQUIRED" },
 ];
 
 const statusColor = (s: DiagNode["status"]) => {
@@ -270,8 +270,8 @@ export default function Home() {
   const ry = useMotionValue(0);
   const rxS = useSpring(rx, { stiffness: 100, damping: 25 });
   const ryS = useSpring(ry, { stiffness: 100, damping: 25 });
-  const reqParX = useTransform(rxS, [-0.5, 0.5], ["-10px", "10px"]);
-  const reqParY = useTransform(ryS, [-0.5, 0.5], ["-10px", "10px"]);
+  const reqParX = useTransform(rxS, [-0.5, 0.5], ["-12px", "12px"]);
+  const reqParY = useTransform(ryS, [-0.5, 0.5], ["-12px", "12px"]);
 
   const handleReqMouseMove = (e: MouseEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -643,7 +643,7 @@ export default function Home() {
         </motion.div>
       </motion.div>
 
-      {/* --- REQUIREMENTS : BRUTALIST SPEC SHEET --- */}
+      {/* --- REQUIREMENTS : BRUTALIST GRID --- */}
       <AnimatePresence>
         {requirementsOpen && (
           <motion.div
@@ -655,90 +655,79 @@ export default function Home() {
             onMouseLeave={handleReqMouseLeave}
             className="fixed inset-0 z-[250] bg-[#000000] overflow-hidden isolate"
           >
-            {/* THE ENTITY — Centered vertically on the right */}
-            <motion.div
-              style={{ x: reqParX, y: reqParY }}
-              className="absolute right-0 top-1/2 -translate-y-1/2 w-[55vw] h-[100vh] z-0 pointer-events-none flex justify-end items-center"
-            >
+            {/* THE ENTITY — Massive Background, Shifted Up */}
+            <div className="absolute right-0 top-0 w-[60vw] h-full z-0 pointer-events-none overflow-hidden">
               <motion.div
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ duration: 1.5, ease: [0.22, 1, 0.36, 1] }}
-                className="relative w-full h-full mix-blend-lighten opacity-90"
-                style={{
-                  maskImage: "linear-gradient(to left, black 40%, transparent 100%), linear-gradient(to top, black 80%, transparent 100%), linear-gradient(to bottom, black 80%, transparent 100%)",
-                  WebkitMaskImage: "linear-gradient(to left, black 40%, transparent 100%), linear-gradient(to top, black 80%, transparent 100%), linear-gradient(to bottom, black 80%, transparent 100%)",
-                  maskComposite: "intersect",
-                  WebkitMaskComposite: "source-in"
-                }}
+                style={{ x: reqParX, y: reqParY }}
+                className="absolute inset-0"
               >
                 <Image
                   src="/req-entity.png"
                   alt="Entity"
                   fill
-                  className="object-contain object-right"
+                  className="object-cover object-[60%_20%] mix-blend-lighten opacity-90"
+                  style={{
+                    maskImage: "linear-gradient(to left, black 40%, transparent 100%), linear-gradient(to top, black 60%, transparent 100%)",
+                    WebkitMaskImage: "linear-gradient(to left, black 40%, transparent 100%), linear-gradient(to top, black 60%, transparent 100%)",
+                    maskComposite: "intersect",
+                    WebkitMaskComposite: "source-in"
+                  }}
                   priority
                 />
               </motion.div>
-            </motion.div>
+            </div>
 
             {/* Close button */}
             <button
               onClick={() => { playSound('toggle'); setRequirementsOpen(false); }}
               onMouseEnter={() => playSound('hover')}
-              className="absolute top-8 right-10 z-40 text-zinc-600 hover:text-white transition-colors"
+              className="absolute top-8 right-10 z-40 text-zinc-500 hover:text-white transition-colors"
             >
               <X size={24} />
             </button>
 
-            {/* MAIN CONTENT — Brutalist Left Column */}
+            {/* MAIN CONTENT — 2-Column Grid */}
             <motion.div
               style={{ x: reqParX, y: reqParY }}
-              className="relative z-30 w-full h-full flex flex-col justify-center pointer-events-none pl-12 md:pl-32"
+              className="relative z-30 w-full h-full flex flex-col justify-center pointer-events-none pl-12 md:pl-32 pr-12"
             >
-              <div className="w-full max-w-[55%] pointer-events-auto">
+              <div className="w-full max-w-[60%] pointer-events-auto">
                 
                 <motion.div
-                  initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6, delay: 0.2 }}
-                  className="mb-14"
+                  initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 }}
+                  className="mb-16"
                 >
-                  <div className="flex items-center gap-4 mb-2">
-                    <span className="h-px w-8 bg-zinc-600" />
-                    <h2 className="text-[10px] font-mono tracking-[0.4em] text-zinc-500 uppercase">
-                      Protocol_Req
-                    </h2>
-                  </div>
+                  <h2 className="text-[10px] font-mono tracking-[0.4em] text-zinc-500 uppercase mb-4">
+                    System Requirements
+                  </h2>
                   <h1 className="font-brand font-black text-6xl md:text-8xl tracking-tighter uppercase text-white leading-none">
-                    Hardware<br />
-                    <span className="text-zinc-800">Minimums</span>
+                    HARDWARE<br />
+                    <span className="text-zinc-700">MINIMUMS</span>
                   </h1>
                 </motion.div>
 
-                {/* Raw Data List */}
-                <div className="flex flex-col border-t border-zinc-800/50">
+                {/* Data Grid */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10">
                   {DIAG_NODES.map((n, i) => (
                     <motion.div
                       key={n.id}
-                      initial={{ opacity: 0, x: -20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: 0.4 + i * 0.08, duration: 0.4 }}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.4 + i * 0.08, duration: 0.5 }}
                       onMouseEnter={() => playSound('hover')}
-                      className="group relative grid grid-cols-[140px_1fr_100px] gap-6 items-center border-b border-zinc-800/50 py-5 hover:bg-white/[0.02] transition-colors cursor-default"
+                      className="group relative flex flex-col border-l border-zinc-800/80 pl-6 py-1"
                     >
                       {/* Active border highlight */}
                       <div className="absolute left-0 top-0 bottom-0 w-[2px] bg-white opacity-0 group-hover:opacity-100 transition-opacity" />
                       
-                      <span className="font-mono text-[10px] tracking-[0.25em] text-zinc-500 uppercase group-hover:text-zinc-300 transition-colors pl-4">
+                      <span className="font-mono text-[9px] tracking-[0.3em] text-zinc-500 uppercase mb-2 group-hover:text-zinc-300 transition-colors">
                         {n.code}
                       </span>
-
-                      <span className="font-mono text-sm md:text-base text-zinc-300 group-hover:text-white transition-colors">
+                      <span className="font-brand font-bold text-xl text-zinc-200 group-hover:text-white transition-colors uppercase">
                         {n.spec}
                       </span>
-
-                      <span className={`font-mono text-[9px] tracking-[0.2em] uppercase text-right pr-4 transition-colors ${statusColor(n.status)}`}>
-                        [{n.status}]
+                      <span className={`mt-2 font-mono text-[9px] tracking-[0.2em] uppercase transition-colors ${statusColor(n.status)}`}>
+                        STATUS: {n.status}
                       </span>
                     </motion.div>
                   ))}
@@ -747,7 +736,7 @@ export default function Home() {
                 {/* Footer Warning */}
                 <motion.div
                   initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1 }}
-                  className="mt-12 flex items-start gap-4 max-w-lg"
+                  className="mt-16 flex items-start gap-4 max-w-lg border-t border-zinc-800/80 pt-6"
                 >
                   <Shield size={16} className="text-zinc-600 shrink-0 mt-0.5" />
                   <p className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest leading-relaxed">
