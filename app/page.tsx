@@ -39,14 +39,25 @@ export default function Home() {
   ];
 
   return (
-    <main className="relative w-full h-full flex items-center justify-center" onMouseMove={handleMouseMove} onMouseLeave={handleMouseLeave}>
+    <main 
+      className="relative w-full h-screen overflow-hidden flex items-center justify-center bg-bg" 
+      onMouseMove={handleMouseMove} 
+      onMouseLeave={handleMouseLeave}
+    >
       
-      <div className="absolute left-[5%] bottom-0 h-[90vh] w-auto z-0 pointer-events-none opacity-80 mix-blend-screen">
-        <Image src="/character.png" alt="Character" width={800} height={1200} className="h-full w-auto object-contain [mask-image:linear-gradient(to_right,rgba(0,0,0,1)_50%,rgba(0,0,0,0))]" />
+      {/* Character Background Layer - constrained to the left side */}
+      <div className="absolute left-0 bottom-0 w-[50%] h-full z-0 pointer-events-none opacity-60">
+        <Image 
+          src="/character.png" 
+          alt="Character" 
+          fill
+          className="object-cover object-left-bottom [mask-image:linear-gradient(to_right,rgba(0,0,0,1)_40%,rgba(0,0,0,0))]" 
+        />
       </div>
 
-      <nav className="absolute top-0 left-0 w-full p-6 flex justify-between items-center z-10">
-        <Image src="/logo-text.png" alt="7rypurge" width={200} height={50} className="object-contain" />
+      {/* Top Nav */}
+      <nav className="absolute top-0 left-0 w-full p-6 flex justify-between items-center z-20">
+        <Image src="/logo-text.png" alt="7rypurge" width={160} height={40} className="object-contain" />
         <div className="flex gap-6 text-sm font-brand font-semibold tracking-widest text-muted uppercase">
           <a href="#" className="hover:text-accent transition-colors">Requirements</a>
           <a href="#" className="hover:text-accent transition-colors">Products</a>
@@ -54,10 +65,12 @@ export default function Home() {
         </div>
       </nav>
 
+      {/* 3D Tilt Menu Window - shifted to the right */}
       <motion.div 
         style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-        className="glass-panel rounded-2xl w-[850px] h-[600px] flex flex-col overflow-hidden z-10 relative ml-[20%] mt-10"
+        className="glass-panel rounded-2xl w-[800px] h-[580px] flex flex-col overflow-hidden z-10 relative ml-[25%] mt-12 shadow-2xl"
       >
+        {/* Titlebar */}
         <div className="w-full h-10 flex items-center justify-end px-4 gap-3 border-b border-border/50 bg-panel/50">
           <div className="w-3 h-3 rounded-full bg-zinc-600 hover:bg-zinc-400 cursor-pointer transition-colors" />
           <div className="w-3 h-3 rounded-full bg-zinc-600 hover:bg-zinc-400 cursor-pointer transition-colors" />
@@ -65,11 +78,12 @@ export default function Home() {
         </div>
 
         <div className="flex h-full">
-          <aside className="w-64 border-r border-border/50 bg-panel/30 flex flex-col justify-between">
+          {/* Sidebar */}
+          <aside className="w-60 border-r border-border/50 bg-panel/30 flex flex-col justify-between">
             <div>
               <div className="p-6 flex items-center gap-3">
-                <Image src="/logo-icon.png" alt="Icon" width={32} height={32} className="object-contain" />
-                <span className="font-brand font-bold text-xl tracking-widest text-zinc-200">7RYPURGE</span>
+                <Image src="/logo-icon.png" alt="Icon" width={28} height={28} className="object-contain" />
+                <span className="font-brand font-bold text-lg tracking-widest text-zinc-200">7RYPURGE</span>
               </div>
 
               <div className="px-3 flex flex-col gap-1">
@@ -86,8 +100,9 @@ export default function Home() {
               </div>
             </div>
 
+            {/* User Profile */}
             <div className="p-4 m-4 rounded-xl bg-white/5 border border-white/5 flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-zinc-800 border border-zinc-700 flex items-center justify-center">
+              <div className="w-9 h-9 rounded-lg bg-zinc-800 border border-zinc-700 flex items-center justify-center">
                 <span className="text-xs font-bold text-zinc-400">VT</span>
               </div>
               <div>
@@ -97,7 +112,8 @@ export default function Home() {
             </div>
           </aside>
 
-          <main className="flex-1 p-8 bg-gradient-to-br from-transparent to-panel/50 overflow-y-auto">
+          {/* Content Area */}
+          <main className="flex-1 p-6 bg-gradient-to-br from-transparent to-panel/50 overflow-y-auto">
             <div className="flex justify-end mb-6">
               <div className="px-4 py-1.5 rounded-full border border-border bg-panel text-xs font-medium text-silver flex items-center gap-2">
                 <div className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]" />
