@@ -143,16 +143,17 @@ const statusColor = (s: DiagNode["status"]) => {
 // --- COMPONENTS ---
 
 const SectionHeader = ({ title, icon }: { title: string, icon: ReactNode }) => (
-  <h3 className="text-sm font-semibold text-zinc-200 mb-3 flex items-center gap-2">
-    <span className="text-zinc-400">{icon}</span> {title}
-  </h3>
+  <div className="flex items-center gap-3 mb-4 border-b border-white/[0.04] pb-2">
+    <span className="text-zinc-500">{icon}</span>
+    <h3 className="text-[11px] font-mono font-bold tracking-[0.2em] text-zinc-300 uppercase">{title}</h3>
+  </div>
 );
 
 const ToggleRow = ({ label, defaultActive = false, addToast, onToggle }: { label: string, defaultActive?: boolean, addToast: (m: string) => void, onToggle?: (val: boolean) => void }) => {
   const [isActive, setIsActive] = useState(defaultActive);
   return (
     <div
-      className="flex items-center justify-between bg-panel/80 border border-border/50 rounded-lg p-3 mb-2 cursor-pointer hover:bg-white/5 transition-colors"
+      className="group flex items-center justify-between border-b border-white/[0.03] py-3.5 px-2 hover:bg-white/[0.02] transition-colors cursor-pointer"
       onMouseEnter={() => playSound('hover')}
       onClick={() => {
         playSound('toggle');
@@ -161,9 +162,9 @@ const ToggleRow = ({ label, defaultActive = false, addToast, onToggle }: { label
         if (onToggle) onToggle(!isActive);
       }}
     >
-      <span className="text-sm text-zinc-400">{label}</span>
-      <button className={`w-10 h-5 rounded-full relative transition-colors focus:outline-none ${isActive ? 'bg-zinc-200' : 'bg-zinc-800'}`}>
-        <div className={`w-4 h-4 rounded-full bg-panel absolute top-0.5 transition-transform ${isActive ? 'right-0.5' : 'left-0.5'}`} />
+      <span className="text-xs font-mono text-zinc-400 group-hover:text-white transition-colors">{label}</span>
+      <button className={`w-10 h-5 rounded-full relative transition-colors focus:outline-none ${isActive ? 'bg-white' : 'bg-zinc-800'}`}>
+        <div className={`w-3.5 h-3.5 rounded-full absolute top-[3px] transition-transform ${isActive ? 'right-[3px] bg-black shadow-[0_0_10px_rgba(255,255,255,0.8)]' : 'left-[3px] bg-zinc-500'}`} />
       </button>
     </div>
   );
@@ -175,15 +176,15 @@ const SliderRow = ({ label, initialValue, min = 0, max = 100, unit = "", addToas
 
   return (
     <div
-      className="bg-panel/80 border border-border/50 rounded-lg p-3 mb-2 flex flex-col gap-3"
+      className="border-b border-white/[0.03] py-4 px-2 flex flex-col gap-3"
       onMouseEnter={() => playSound('hover')}
     >
       <div className="flex justify-between items-center">
-        <span className="text-sm text-zinc-400">{label}</span>
-        <span className="text-xs font-mono text-zinc-300">{val} {unit}</span>
+        <span className="text-xs font-mono text-zinc-400">{label}</span>
+        <span className="text-[10px] font-mono tracking-wider text-zinc-500">{val} {unit}</span>
       </div>
-      <div className="relative w-full h-1.5 bg-zinc-800 rounded-full flex items-center">
-        <div className="absolute top-0 left-0 h-full bg-zinc-300 rounded-full pointer-events-none" style={{ width: `${percentage}%` }}></div>
+      <div className="relative w-full h-1 bg-zinc-900 rounded-full flex items-center">
+        <div className="absolute top-0 left-0 h-full bg-zinc-300 rounded-full pointer-events-none shadow-[0_0_8px_rgba(255,255,255,0.4)]" style={{ width: `${percentage}%` }}></div>
         <input
           type="range" min={min} max={max} value={val}
           onChange={(e) => {
@@ -194,7 +195,7 @@ const SliderRow = ({ label, initialValue, min = 0, max = 100, unit = "", addToas
           onMouseUp={() => { playSound('toggle'); addToast(`${label} set to ${val}`); }}
           className="absolute w-full h-full opacity-0 cursor-pointer"
         />
-        <div className="absolute w-3 h-3 bg-white rounded-full shadow pointer-events-none transition-transform" style={{ left: `calc(${percentage}% - 6px)` }} />
+        <div className="absolute w-2.5 h-2.5 bg-white rounded-full shadow-[0_0_10px_rgba(255,255,255,0.8)] pointer-events-none transition-transform" style={{ left: `calc(${percentage}% - 5px)` }} />
       </div>
     </div>
   );
@@ -203,19 +204,19 @@ const SliderRow = ({ label, initialValue, min = 0, max = 100, unit = "", addToas
 const SelectRow = ({ label, options, addToast }: { label: string, options: string[], addToast: (m: string) => void }) => {
   const [selected, setSelected] = useState(options[0]);
   return (
-    <div className="flex items-center justify-between bg-panel/80 border border-border/50 rounded-lg p-3 mb-2" onMouseEnter={() => playSound('hover')}>
-      <span className="text-sm text-zinc-400">{label}</span>
-      <select value={selected} onChange={(e) => { playSound('toggle'); setSelected(e.target.value); addToast(`${label} changed to ${e.target.value}`); }} className="px-3 py-1.5 bg-zinc-800 border border-zinc-700 rounded text-xs text-zinc-300 outline-none cursor-pointer hover:bg-zinc-700 transition-colors">
-        {options.map(opt => <option key={opt} value={opt}>{opt}</option>)}
+    <div className="group flex items-center justify-between border-b border-white/[0.03] py-3.5 px-2 hover:bg-white/[0.02] transition-colors" onMouseEnter={() => playSound('hover')}>
+      <span className="text-xs font-mono text-zinc-400 group-hover:text-white transition-colors">{label}</span>
+      <select value={selected} onChange={(e) => { playSound('toggle'); setSelected(e.target.value); addToast(`${label} changed to ${e.target.value}`); }} className="px-2 py-1 bg-transparent border border-white/10 rounded text-[10px] font-mono tracking-widest text-zinc-300 outline-none cursor-pointer hover:border-white/30 transition-colors uppercase appearance-none text-right">
+        {options.map(opt => <option key={opt} value={opt} className="bg-black text-white">{opt}</option>)}
       </select>
     </div>
   );
 };
 
 const ColorRow = ({ label, defaultColor }: { label: string, defaultColor: string }) => (
-  <div className="flex items-center justify-between bg-panel/80 border border-border/50 rounded-lg p-3 mb-2" onMouseEnter={() => playSound('hover')}>
-    <span className="text-sm text-zinc-400">{label}</span>
-    <input type="color" defaultValue={defaultColor} className="w-8 h-6 rounded border border-border bg-transparent cursor-pointer" />
+  <div className="group flex items-center justify-between border-b border-white/[0.03] py-3.5 px-2 hover:bg-white/[0.02] transition-colors" onMouseEnter={() => playSound('hover')}>
+    <span className="text-xs font-mono text-zinc-400 group-hover:text-white transition-colors">{label}</span>
+    <input type="color" defaultValue={defaultColor} className="w-6 h-4 rounded border border-white/20 bg-transparent cursor-pointer" />
   </div>
 );
 
@@ -333,10 +334,10 @@ export default function Home() {
   const mouseXSpring = useSpring(x, { stiffness: 300, damping: 20 });
   const mouseYSpring = useSpring(y, { stiffness: 300, damping: 20 });
 
-  const rotateX = useTransform(mouseYSpring, [-0.5, 0.5], ["22deg", "-22deg"]);
-  const rotateY = useTransform(mouseXSpring, [-0.5, 0.5], ["-22deg", "22deg"]);
-  const translateX = useTransform(mouseXSpring, [-0.5, 0.5], ["-15px", "15px"]);
-  const translateY = useTransform(mouseYSpring, [-0.5, 0.5], ["-15px", "15px"]);
+  const rotateX = useTransform(mouseYSpring, [-0.5, 0.5], ["12deg", "-12deg"]);
+  const rotateY = useTransform(mouseXSpring, [-0.5, 0.5], ["-12deg", "12deg"]);
+  const translateX = useTransform(mouseXSpring, [-0.5, 0.5], ["-10px", "10px"]);
+  const translateY = useTransform(mouseYSpring, [-0.5, 0.5], ["-10px", "10px"]);
 
   const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -371,11 +372,11 @@ export default function Home() {
   };
 
   const navItems = [
-    { name: "Combat", icon: <Crosshair size={18} /> },
-    { name: "Visuals", icon: <Eye size={18} /> },
-    { name: "Exploits", icon: <Zap size={18} /> },
-    { name: "Configs", icon: <Database size={18} /> },
-    { name: "Settings", icon: <Settings size={18} /> },
+    { name: "Combat", icon: <Crosshair size={16} /> },
+    { name: "Visuals", icon: <Eye size={16} /> },
+    { name: "Exploits", icon: <Zap size={16} /> },
+    { name: "Configs", icon: <Database size={16} /> },
+    { name: "Settings", icon: <Settings size={16} /> },
   ];
 
   return (
@@ -473,171 +474,203 @@ export default function Home() {
         className="relative ml-[32%] mt-12 z-10"
         style={{ pointerEvents: productsOpen || requirementsOpen ? "none" : "auto" }}
       >
-        {/* ACTUAL 3D TILT PANEL */}
+        {/* ACTUAL 3D TILT PANEL - MAXIMIZED */}
         <motion.div
           drag dragMomentum={false}
           style={{
             rotateX, rotateY, x: translateX, y: translateY, transformStyle: "preserve-3d",
-            background: `rgba(20, 20, 22, ${menuOpacity / 100})`, backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)",
-            border: "1px solid rgba(255, 255, 255, 0.05)", boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.8)"
+            background: `linear-gradient(135deg, rgba(15,15,18,${menuOpacity / 100}) 0%, rgba(5,5,5,${menuOpacity / 100}) 100%)`,
+            backdropFilter: "blur(30px)", WebkitBackdropFilter: "blur(30px)",
+            border: "1px solid rgba(255, 255, 255, 0.08)",
+            boxShadow: "0 40px 80px -20px rgba(0,0,0,0.9), inset 0 1px 0 rgba(255,255,255,0.1)"
           }}
-          className="rounded-2xl w-[900px] h-[480px] flex flex-col overflow-hidden"
+          className="rounded-2xl w-[1050px] h-[620px] flex flex-col overflow-hidden relative"
         >
-          <div className="w-full h-10 flex items-center justify-end px-4 gap-3 border-b border-border/50 bg-panel/50">
-            <div className="w-3 h-3 rounded-full bg-zinc-600 hover:bg-zinc-400 cursor-pointer transition-colors" onMouseEnter={() => playSound('hover')} />
-            <div className="w-3 h-3 rounded-full bg-zinc-600 hover:bg-zinc-400 cursor-pointer transition-colors" onMouseEnter={() => playSound('hover')} />
-            <div className="w-3 h-3 rounded-full bg-zinc-600 hover:bg-red-500 cursor-pointer transition-colors" onMouseEnter={() => playSound('hover')} />
+          {/* Subtle inner grid texture */}
+          <div className="absolute inset-0 pointer-events-none opacity-[0.02]" style={{ backgroundImage: "linear-gradient(rgba(255,255,255,1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,1) 1px, transparent 1px)", backgroundSize: "40px 40px" }} />
+
+          {/* Top Window Bar */}
+          <div className="w-full h-12 flex items-center justify-between px-5 border-b border-white/[0.05] bg-black/20 relative z-10">
+            <div className="flex gap-2">
+              <div className="w-2.5 h-2.5 rounded-full bg-zinc-800 border border-zinc-700 hover:bg-zinc-600 transition-colors cursor-pointer" onMouseEnter={() => playSound('hover')} />
+              <div className="w-2.5 h-2.5 rounded-full bg-zinc-800 border border-zinc-700 hover:bg-zinc-600 transition-colors cursor-pointer" onMouseEnter={() => playSound('hover')} />
+              <div className="w-2.5 h-2.5 rounded-full bg-zinc-800 border border-zinc-700 hover:bg-red-500 hover:border-red-400 transition-colors cursor-pointer" onMouseEnter={() => playSound('hover')} />
+            </div>
+            <span className="text-[9px] font-mono tracking-[0.4em] text-zinc-600 uppercase pointer-events-none">7purge_client.exe</span>
+            <div className="w-12" />
           </div>
 
-          <div className="flex h-full">
-            <aside className="w-56 border-r border-border/50 bg-panel/30 flex flex-col justify-between">
+          <div className="flex h-full relative z-10">
+            {/* SIDEBAR */}
+            <aside className="w-64 border-r border-white/[0.04] bg-black/20 flex flex-col justify-between py-6">
               <div>
-                <div className="p-5 flex items-center gap-3">
-                  <Image src="/logo-icon.png" alt="Icon" width={24} height={24} className="object-contain" />
-                  <span className="font-brand font-bold text-lg tracking-widest text-zinc-200">7PURGE</span>
+                <div className="px-6 flex items-center gap-3 mb-8">
+                  <Image src="/logo-icon.png" alt="Icon" width={28} height={28} className="object-contain" />
+                  <span className="font-brand font-black text-xl tracking-[0.2em] text-white">7PURGE</span>
                 </div>
 
-                <div className="px-3 flex flex-col gap-1">
+                <div className="flex flex-col gap-1 px-3">
                   {navItems.map((item) => (
                     <button
                       key={item.name} onMouseEnter={() => playSound('hover')}
                       onClick={() => { playSound('tab'); setActiveTab(item.name); }}
-                      className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all font-medium text-sm focus:outline-none ${activeTab === item.name ? 'bg-white/10 text-white' : 'text-zinc-400 hover:text-white hover:bg-white/5'}`}
+                      className={`relative group w-full flex items-center gap-4 px-4 py-3 rounded-lg transition-all font-mono text-[11px] tracking-[0.15em] uppercase focus:outline-none ${activeTab === item.name ? 'text-white bg-white/[0.05]' : 'text-zinc-500 hover:text-zinc-200 hover:bg-white/[0.02]'}`}
                     >
+                      {activeTab === item.name && (
+                        <motion.div layoutId="activeTab" className="absolute left-0 top-1/2 -translate-y-1/2 w-[2px] h-6 bg-white shadow-[0_0_10px_rgba(255,255,255,0.5)]" />
+                      )}
                       {item.icon} {item.name}
                     </button>
                   ))}
                 </div>
               </div>
 
-              <div className="p-3 m-3 rounded-xl bg-white/5 border border-white/5 flex items-center gap-3" onMouseEnter={() => playSound('hover')}>
-                <div className="w-8 h-8 rounded-lg bg-zinc-800 border border-zinc-700 flex items-center justify-center">
-                  <span className="text-xs font-bold text-zinc-400">T</span>
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-zinc-200">Try</p>
-                  <p className="text-xs text-muted">Premium</p>
+              {/* Premium Box */}
+              <div className="mx-6 p-4 rounded-xl bg-gradient-to-b from-white/[0.05] to-transparent border border-white/[0.05] relative overflow-hidden group" onMouseEnter={() => playSound('hover')}>
+                <div className="absolute top-0 right-0 w-16 h-16 bg-white/5 blur-2xl group-hover:bg-white/10 transition-colors" />
+                <div className="flex items-center gap-3 relative z-10">
+                  <div className="w-9 h-9 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center shadow-inner">
+                    <span className="text-xs font-bold text-zinc-400 font-mono">T</span>
+                  </div>
+                  <div>
+                    <p className="text-xs font-bold text-zinc-200 font-mono tracking-wider">TRY</p>
+                    <p className="text-[9px] text-zinc-500 font-mono tracking-widest uppercase">Premium</p>
+                  </div>
                 </div>
               </div>
             </aside>
 
-            <main className="flex-1 p-5 bg-gradient-to-br from-transparent to-panel/50 overflow-y-auto">
-              <div className="flex justify-end mb-4">
-                <div className="px-3 py-1 rounded-full border border-border bg-panel text-[11px] font-medium text-silver flex items-center gap-2">
-                  <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]" /> Connected
+            {/* MAIN CONTENT AREA */}
+            <main className="flex-1 px-10 py-6 bg-gradient-to-br from-transparent to-black/50 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+              
+              <div className="flex justify-between items-center mb-8">
+                <h2 className="text-2xl font-brand font-black tracking-widest text-white uppercase">{activeTab}</h2>
+                <div className="px-4 py-1.5 rounded-full border border-white/[0.05] bg-black/40 text-[9px] font-mono font-medium tracking-[0.2em] text-zinc-400 flex items-center gap-2 backdrop-blur-md shadow-[0_0_15px_rgba(0,0,0,0.5)]">
+                  <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]" /> CONNECTED
                 </div>
               </div>
 
-              {/* COMBAT */}
-              {activeTab === "Combat" && (
-                <div className="space-y-4">
-                  <section>
-                    <SectionHeader title="Aim Assist" icon={<Crosshair size={16} />} />
-                    <ToggleRow label="Aim Assist" defaultActive={true} addToast={addToast} />
-                    <ToggleRow label="Always enabled" addToast={addToast} />
-                    <ToggleRow label="Aim closest target" addToast={addToast} />
-                    <div className="flex items-center justify-between bg-panel/80 border border-border/50 rounded-lg p-3 mb-2">
-                      <span className="text-sm text-zinc-400">Aim Assist Keybind</span>
-                      <button onMouseEnter={() => playSound('hover')} onClick={() => { playSound('toggle'); setIsListening(true); }}
-                        className={`px-3 py-1.5 bg-zinc-800 border rounded text-xs font-mono transition-all active:scale-95 focus:outline-none ${isListening ? 'border-white text-white animate-pulse' : 'border-zinc-700 text-zinc-300 hover:bg-zinc-700'}`}
-                      >
-                        {isListening ? "Listening..." : keybind}
-                      </button>
-                    </div>
-                  </section>
-                  <section>
-                    <SectionHeader title="Detection Zone" icon={<Eye size={16} />} />
-                    <ToggleRow label="FOV" defaultActive={true} addToast={addToast} />
-                    <ToggleRow label="Show FOV In OBS" defaultActive={true} addToast={addToast} />
-                    <SelectRow label="FOV Style" options={["Circle", "Square", "Triangle"]} addToast={addToast} />
-                    <ColorRow label="FOV Color" defaultColor="#8080ff" />
-                    <SliderRow label="FOV Size" initialValue={320} min={0} max={640} unit="Size" addToast={addToast} />
-                  </section>
-                  <section>
-                    <SectionHeader title="Humanizer" icon={<Shield size={16} />} />
-                    <ToggleRow label="Enabled" addToast={addToast} />
-                    <SliderRow label="Curve Strength" initialValue={40} min={0} max={100} addToast={addToast} />
-                    <SliderRow label="Speed Variation" initialValue={35} min={0} max={100} addToast={addToast} />
-                  </section>
-                </div>
-              )}
-
-              {/* VISUALS */}
-              {activeTab === "Visuals" && (
-                <div className="space-y-4">
-                  <section>
-                    <SectionHeader title="Player ESP" icon={<Box size={16} />} />
-                    <ToggleRow label="Box ESP" defaultActive={true} addToast={addToast} />
-                    <SelectRow label="Box Style" options={["2D Flat", "3D Box", "Corner"]} addToast={addToast} />
-                    <ToggleRow label="Skeleton" defaultActive={true} addToast={addToast} />
-                    <ToggleRow label="Health Bar" defaultActive={true} addToast={addToast} />
-                  </section>
-                  <section>
-                    <SectionHeader title="Colors & Styling" icon={<Palette size={16} />} />
-                    <ColorRow label="Enemy Color" defaultColor="#ff0000" />
-                    <ColorRow label="Visible Color" defaultColor="#ffffff" />
-                  </section>
-                </div>
-              )}
-
-              {/* EXPLOITS */}
-              {activeTab === "Exploits" && (
-                <div className="flex items-center justify-center h-[70%] text-muted text-sm font-medium tracking-wide">
-                  Exploits settings coming soon.
-                </div>
-              )}
-
-              {/* CONFIGS */}
-              {activeTab === "Configs" && (
-                <div className="space-y-4">
-                  <section>
-                    <SectionHeader title="Create Config" icon={<Plus size={16} />} />
-                    <div className="flex gap-2">
-                      <input type="text" placeholder="Enter config name..." value={newConfigName} onChange={(e) => setNewConfigName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && handleCreateConfig()} className="flex-1 bg-panel/80 border border-border/50 rounded-lg p-3 text-sm text-zinc-200 outline-none focus:border-zinc-500 transition-colors" />
-                      <button onClick={handleCreateConfig} onMouseEnter={() => playSound('hover')} className="px-4 bg-zinc-200 hover:bg-white text-black font-semibold text-sm rounded-lg transition-colors active:scale-95">Create</button>
-                    </div>
-                  </section>
-                  <section>
-                    <SectionHeader title="Saved Configs" icon={<Database size={16} />} />
-                    <div className="space-y-2">
-                      {configs.map((cfg) => (
-                        <div key={cfg.id} className="flex items-center justify-between bg-panel/80 border border-border/50 rounded-lg p-3">
-                          <span className="text-sm text-zinc-300 font-medium">{cfg.name}</span>
-                          <div className="flex items-center gap-2">
-                            <button onClick={() => { playSound('toggle'); addToast(`Loaded ${cfg.name} config`); }} onMouseEnter={() => playSound('hover')} className="p-2 bg-zinc-800 hover:bg-zinc-700 rounded text-zinc-400 hover:text-white transition-colors" title="Load"><FolderOpen size={16} /></button>
-                            <button onClick={() => handleDeleteConfig(cfg.id, cfg.name)} onMouseEnter={() => playSound('hover')} className="p-2 bg-zinc-800 hover:bg-red-900/50 rounded text-zinc-400 hover:text-red-400 transition-colors" title="Delete"><Trash2 size={16} /></button>
-                          </div>
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeTab}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.2 }}
+                  className="space-y-8"
+                >
+                  {/* COMBAT */}
+                  {activeTab === "Combat" && (
+                    <>
+                      <section>
+                        <SectionHeader title="Aim Assist" icon={<Crosshair size={14} />} />
+                        <ToggleRow label="Aim Assist" defaultActive={true} addToast={addToast} />
+                        <ToggleRow label="Always enabled" addToast={addToast} />
+                        <ToggleRow label="Aim closest target" addToast={addToast} />
+                        <div className="flex items-center justify-between border-b border-white/[0.03] py-3.5 px-2">
+                          <span className="text-xs font-mono text-zinc-400">Aim Assist Keybind</span>
+                          <button onMouseEnter={() => playSound('hover')} onClick={() => { playSound('toggle'); setIsListening(true); }}
+                            className={`px-4 py-1.5 bg-black/50 border rounded text-[10px] font-mono tracking-widest transition-all focus:outline-none ${isListening ? 'border-white text-white animate-pulse' : 'border-white/10 text-zinc-300 hover:border-white/30'}`}
+                          >
+                            {isListening ? "LISTENING..." : keybind}
+                          </button>
                         </div>
-                      ))}
-                    </div>
-                  </section>
-                </div>
-              )}
+                      </section>
+                      <section>
+                        <SectionHeader title="Detection Zone" icon={<Eye size={14} />} />
+                        <ToggleRow label="FOV" defaultActive={true} addToast={addToast} />
+                        <ToggleRow label="Show FOV In OBS" defaultActive={true} addToast={addToast} />
+                        <SelectRow label="FOV Style" options={["Circle", "Square", "Triangle"]} addToast={addToast} />
+                        <ColorRow label="FOV Color" defaultColor="#8080ff" />
+                        <SliderRow label="FOV Size" initialValue={320} min={0} max={640} unit="Size" addToast={addToast} />
+                      </section>
+                      <section>
+                        <SectionHeader title="Humanizer" icon={<Shield size={14} />} />
+                        <ToggleRow label="Enabled" addToast={addToast} />
+                        <SliderRow label="Curve Strength" initialValue={40} min={0} max={100} addToast={addToast} />
+                        <SliderRow label="Speed Variation" initialValue={35} min={0} max={100} addToast={addToast} />
+                      </section>
+                    </>
+                  )}
 
-              {/* SETTINGS */}
-              {activeTab === "Settings" && (
-                <div className="space-y-4">
-                  <section>
-                    <SectionHeader title="Interface" icon={<Settings size={16} />} />
-                    <ToggleRow label="UI Sounds" defaultActive={true} addToast={addToast} onToggle={(val) => { globalSoundsEnabled = val; }} />
-                    <SliderRow label="Menu Opacity" initialValue={menuOpacity} min={30} max={100} unit="%" addToast={addToast} onChange={(val) => setMenuOpacity(val)} />
-                  </section>
-                  <section>
-                    <SectionHeader title="System" icon={<Shield size={16} />} />
-                    <div className="flex items-center justify-between bg-panel/80 border border-border/50 rounded-lg p-3 mb-2">
-                      <span className="text-sm text-zinc-400">Menu Keybind</span>
-                      <button onMouseEnter={() => playSound('hover')} onClick={() => { playSound('toggle'); setIsMenuListening(true); }}
-                        className={`px-3 py-1.5 bg-zinc-800 border rounded text-xs font-mono transition-all active:scale-95 focus:outline-none ${isMenuListening ? 'border-white text-white animate-pulse' : 'border-zinc-700 text-zinc-300 hover:bg-zinc-700'}`}
-                      >
-                        {isMenuListening ? "Listening..." : menuKeybind}
-                      </button>
+                  {/* VISUALS */}
+                  {activeTab === "Visuals" && (
+                    <>
+                      <section>
+                        <SectionHeader title="Player ESP" icon={<Box size={14} />} />
+                        <ToggleRow label="Box ESP" defaultActive={true} addToast={addToast} />
+                        <SelectRow label="Box Style" options={["2D Flat", "3D Box", "Corner"]} addToast={addToast} />
+                        <ToggleRow label="Skeleton" defaultActive={true} addToast={addToast} />
+                        <ToggleRow label="Health Bar" defaultActive={true} addToast={addToast} />
+                      </section>
+                      <section>
+                        <SectionHeader title="Colors & Styling" icon={<Palette size={14} />} />
+                        <ColorRow label="Enemy Color" defaultColor="#ff0000" />
+                        <ColorRow label="Visible Color" defaultColor="#ffffff" />
+                      </section>
+                    </>
+                  )}
+
+                  {/* EXPLOITS */}
+                  {activeTab === "Exploits" && (
+                    <div className="flex items-center justify-center h-[50%] text-zinc-600 text-[10px] font-mono tracking-[0.3em] uppercase">
+                      Module currently in development
                     </div>
-                    <button onClick={() => window.location.reload()} onMouseEnter={() => playSound('hover')} className="w-full mt-4 flex items-center justify-center gap-2 bg-red-900/20 hover:bg-red-900/40 border border-red-900/50 text-red-400 font-semibold text-sm rounded-lg p-3 transition-colors active:scale-95">
-                      <RotateCcw size={16} /> Reset to Defaults
-                    </button>
-                  </section>
-                </div>
-              )}
+                  )}
+
+                  {/* CONFIGS */}
+                  {activeTab === "Configs" && (
+                    <>
+                      <section>
+                        <SectionHeader title="Create Config" icon={<Plus size={14} />} />
+                        <div className="flex gap-2 px-2">
+                          <input type="text" placeholder="ENTER CONFIG NAME..." value={newConfigName} onChange={(e) => setNewConfigName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && handleCreateConfig()} className="flex-1 bg-black/40 border border-white/10 rounded-lg p-3 text-[11px] font-mono tracking-wider text-white placeholder:text-zinc-700 outline-none focus:border-white/30 transition-colors" />
+                          <button onClick={handleCreateConfig} onMouseEnter={() => playSound('hover')} className="px-6 bg-white hover:bg-zinc-200 text-black font-bold font-mono text-[10px] tracking-widest rounded-lg transition-colors active:scale-95">CREATE</button>
+                        </div>
+                      </section>
+                      <section>
+                        <SectionHeader title="Saved Configs" icon={<Database size={14} />} />
+                        <div className="space-y-1">
+                          {configs.map((cfg) => (
+                            <div key={cfg.id} className="flex items-center justify-between border-b border-white/[0.03] p-3 hover:bg-white/[0.02] transition-colors group">
+                              <span className="text-xs font-mono tracking-widest text-zinc-300 uppercase">{cfg.name}</span>
+                              <div className="flex items-center gap-3">
+                                <button onClick={() => { playSound('toggle'); addToast(`Loaded ${cfg.name} config`); }} onMouseEnter={() => playSound('hover')} className="text-zinc-600 hover:text-white transition-colors" title="Load"><FolderOpen size={16} /></button>
+                                <button onClick={() => handleDeleteConfig(cfg.id, cfg.name)} onMouseEnter={() => playSound('hover')} className="text-zinc-600 hover:text-red-500 transition-colors" title="Delete"><Trash2 size={16} /></button>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </section>
+                    </>
+                  )}
+
+                  {/* SETTINGS */}
+                  {activeTab === "Settings" && (
+                    <>
+                      <section>
+                        <SectionHeader title="Interface" icon={<Settings size={14} />} />
+                        <ToggleRow label="UI Sounds" defaultActive={true} addToast={addToast} onToggle={(val) => { globalSoundsEnabled = val; }} />
+                        <SliderRow label="Menu Opacity" initialValue={menuOpacity} min={30} max={100} unit="%" addToast={addToast} onChange={(val) => setMenuOpacity(val)} />
+                      </section>
+                      <section>
+                        <SectionHeader title="System" icon={<Shield size={14} />} />
+                        <div className="flex items-center justify-between border-b border-white/[0.03] py-3.5 px-2">
+                          <span className="text-xs font-mono text-zinc-400">Menu Keybind</span>
+                          <button onMouseEnter={() => playSound('hover')} onClick={() => { playSound('toggle'); setIsMenuListening(true); }}
+                            className={`px-4 py-1.5 bg-black/50 border rounded text-[10px] font-mono tracking-widest transition-all focus:outline-none ${isMenuListening ? 'border-white text-white animate-pulse' : 'border-white/10 text-zinc-300 hover:border-white/30'}`}
+                          >
+                            {isMenuListening ? "LISTENING..." : menuKeybind}
+                          </button>
+                        </div>
+                        <button onClick={() => window.location.reload()} onMouseEnter={() => playSound('hover')} className="w-full mt-6 flex items-center justify-center gap-2 bg-transparent hover:bg-red-950/30 border border-red-900/30 hover:border-red-900/60 text-red-500/70 hover:text-red-400 font-bold font-mono tracking-widest text-[10px] rounded-lg p-3 transition-colors active:scale-95">
+                          <RotateCcw size={14} /> RESET TO DEFAULTS
+                        </button>
+                      </section>
+                    </>
+                  )}
+                </motion.div>
+              </AnimatePresence>
             </main>
           </div>
         </motion.div>
@@ -717,7 +750,6 @@ export default function Home() {
                       onMouseEnter={() => playSound('hover')}
                       className="group relative flex flex-col border-l border-zinc-800/80 pl-6 py-1"
                     >
-                      {/* Active border highlight */}
                       <div className="absolute left-0 top-0 bottom-0 w-[2px] bg-white opacity-0 group-hover:opacity-100 transition-opacity" />
                       
                       <span className="font-mono text-[9px] tracking-[0.3em] text-zinc-500 uppercase mb-2 group-hover:text-zinc-300 transition-colors">
