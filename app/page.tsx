@@ -1,35 +1,221 @@
 "use client";
 
-import { useState } from "react";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
-import { Crosshair, Eye, Settings, Shield, Database, Zap } from "lucide-react";
+import { useState, useEffect } from "react";
+import { motion, useMotionValue, useSpring, useTransform, AnimatePresence } from "framer-motion";
+import { Crosshair, Eye, Settings, Shield, Database, Zap, Box, Palette, Globe, Plus, Trash2, FolderOpen, RotateCcw } from "lucide-react";
 import Image from "next/image";
+
+// --- DEEP & CALM LUXURY SOUND SYNTHESIZER ---
+let audioCtx: AudioContext | null = null;
+let globalSoundsEnabled = true; 
+
+const playSound = (type: 'hover' | 'tab' | 'toggle') => {
+  if (typeof window === 'undefined' || !globalSoundsEnabled) return;
+  try {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+    
+    const now = audioCtx.currentTime;
+    const createDeepSound = (freqStart: number, freqEnd: number, duration: number, vol: number) => {
+      const osc = audioCtx!.createOscillator();
+      const gain = audioCtx!.createGain();
+      const filter = audioCtx!.createBiquadFilter();
+
+      osc.connect(filter); filter.connect(gain); gain.connect(audioCtx!.destination);
+      filter.type = 'lowpass'; filter.frequency.value = 250; osc.type = 'sine';
+      
+      osc.frequency.setValueAtTime(freqStart, now);
+      osc.frequency.exponentialRampToValueAtTime(freqEnd, now + duration);
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.linearRampToValueAtTime(vol, now + 0.02); 
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration); 
+
+      osc.start(now); osc.stop(now + duration + 0.1);
+    };
+
+    if (type === 'hover') createDeepSound(300, 250, 0.05, 0.01);
+    else if (type === 'tab') createDeepSound(200, 100, 0.25, 0.05);
+    else if (type === 'toggle') createDeepSound(150, 80, 0.15, 0.08);
+  } catch (e) {}
+};
+
+// --- COMPONENTS ---
+
+const SectionHeader = ({ title, icon }: { title: string, icon: React.ReactNode }) => (
+  <h3 className="text-sm font-semibold text-zinc-200 mb-3 flex items-center gap-2">
+    <span className="text-zinc-400">{icon}</span> {title}
+  </h3>
+);
+
+const ToggleRow = ({ label, defaultActive = false, addToast, onToggle }: { label: string, defaultActive?: boolean, addToast: (m: string) => void, onToggle?: (val: boolean) => void }) => {
+  const [isActive, setIsActive] = useState(defaultActive);
+  return (
+    <div 
+      className="flex items-center justify-between bg-panel/80 border border-border/50 rounded-lg p-3 mb-2 cursor-pointer hover:bg-white/5 transition-colors"
+      onMouseEnter={() => playSound('hover')}
+      onClick={() => {
+        playSound('toggle');
+        setIsActive(!isActive);
+        addToast(`${label} ${!isActive ? 'Enabled' : 'Disabled'}`);
+        if (onToggle) onToggle(!isActive);
+      }}
+    >
+      <span className="text-sm text-zinc-400">{label}</span>
+      <button className={`w-10 h-5 rounded-full relative transition-colors focus:outline-none ${isActive ? 'bg-zinc-200' : 'bg-zinc-800'}`}>
+        <div className={`w-4 h-4 rounded-full bg-panel absolute top-0.5 transition-transform ${isActive ? 'right-0.5' : 'left-0.5'}`} />
+      </button>
+    </div>
+  );
+};
+
+const SliderRow = ({ label, initialValue, min = 0, max = 100, unit = "", addToast, onChange }: { label: string, initialValue: number, min?: number, max?: number, unit?: string, addToast: (m: string) => void, onChange?: (val: number) => void }) => {
+  const [val, setVal] = useState(initialValue);
+  const percentage = ((val - min) / (max - min)) * 100;
+  
+  return (
+    <div 
+      className="bg-panel/80 border border-border/50 rounded-lg p-3 mb-2 flex flex-col gap-3"
+      onMouseEnter={() => playSound('hover')}
+    >
+      <div className="flex justify-between items-center">
+        <span className="text-sm text-zinc-400">{label}</span>
+        <span className="text-xs font-mono text-zinc-300">{val} {unit}</span>
+      </div>
+      <div className="relative w-full h-1.5 bg-zinc-800 rounded-full flex items-center">
+        <div className="absolute top-0 left-0 h-full bg-zinc-300 rounded-full pointer-events-none" style={{ width: `${percentage}%` }}></div>
+        <input 
+          type="range" min={min} max={max} value={val} 
+          onChange={(e) => {
+            const newVal = Number(e.target.value);
+            setVal(newVal);
+            if (onChange) onChange(newVal);
+          }}
+          onMouseUp={() => { playSound('toggle'); addToast(`${label} set to ${val}`); }}
+          className="absolute w-full h-full opacity-0 cursor-pointer"
+        />
+        <div className="absolute w-3 h-3 bg-white rounded-full shadow pointer-events-none transition-transform" style={{ left: `calc(${percentage}% - 6px)` }} />
+      </div>
+    </div>
+  );
+};
+
+const SelectRow = ({ label, options, addToast }: { label: string, options: string[], addToast: (m: string) => void }) => {
+  const [selected, setSelected] = useState(options[0]);
+  return (
+    <div className="flex items-center justify-between bg-panel/80 border border-border/50 rounded-lg p-3 mb-2" onMouseEnter={() => playSound('hover')}>
+      <span className="text-sm text-zinc-400">{label}</span>
+      <select value={selected} onChange={(e) => { playSound('toggle'); setSelected(e.target.value); addToast(`${label} changed to ${e.target.value}`); }} className="px-3 py-1.5 bg-zinc-800 border border-zinc-700 rounded text-xs text-zinc-300 outline-none cursor-pointer hover:bg-zinc-700 transition-colors">
+        {options.map(opt => <option key={opt} value={opt}>{opt}</option>)}
+      </select>
+    </div>
+  );
+};
+
+const ColorRow = ({ label, defaultColor }: { label: string, defaultColor: string }) => (
+  <div className="flex items-center justify-between bg-panel/80 border border-border/50 rounded-lg p-3 mb-2" onMouseEnter={() => playSound('hover')}>
+    <span className="text-sm text-zinc-400">{label}</span>
+    <input type="color" defaultValue={defaultColor} className="w-8 h-6 rounded border border-border bg-transparent cursor-pointer" />
+  </div>
+);
+
+const CyberDust = () => {
+  const particles = Array.from({ length: 40 }).map((_, i) => ({
+    id: i, x: Math.random() * 100, y: Math.random() * 100, size: Math.random() * 2 + 1,
+    duration: Math.random() * 20 + 20, delay: Math.random() * -30, opacity: Math.random() * 0.3 + 0.1,
+  }));
+  return (
+    <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
+      {particles.map((p) => (
+        <motion.div key={p.id} className="absolute rounded-full bg-white blur-[1px]" style={{ width: p.size, height: p.size, left: `${p.x}%`, top: `${p.y}%`, opacity: p.opacity }}
+          animate={{ x: ["0vw", "20vw"], y: ["0vh", "-20vh"], opacity: [p.opacity, p.opacity * 2, p.opacity] }}
+          transition={{ duration: p.duration, repeat: Infinity, ease: "linear", delay: p.delay }}
+        />
+      ))}
+    </div>
+  );
+};
+
+// --- MAIN COMPONENT ---
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState("Combat");
+  const [isLoading, setIsLoading] = useState(true); 
 
-  // Physics for the 3D Tilt (Cranked up)
+  const [menuOpacity, setMenuOpacity] = useState(70);
+  const [configs, setConfigs] = useState([{ id: '1', name: 'Default' }, { id: '2', name: 'Legit' }, { id: '3', name: 'Rage' }]);
+  const [newConfigName, setNewConfigName] = useState("");
+
+  const [toasts, setToasts] = useState<{ id: number; message: string }[]>([]);
+  const addToast = (message: string) => {
+    const id = Date.now();
+    setToasts((prev) => [...prev, { id, message }]);
+    setTimeout(() => { setToasts((prev) => prev.filter((t) => t.id !== id)); }, 2500);
+  };
+
+  const [keybind, setKeybind] = useState("XButton2");
+  const [isListening, setIsListening] = useState(false);
+  const [menuKeybind, setMenuKeybind] = useState("INSERT");
+  const [isMenuListening, setIsMenuListening] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => { setIsLoading(false); }, 2500); 
+    return () => clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    if (!isListening && !isMenuListening) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      e.preventDefault();
+      if (isListening) { setKeybind(e.key.toUpperCase()); setIsListening(false); addToast(`Aim Keybind set to ${e.key.toUpperCase()}`); }
+      if (isMenuListening) { setMenuKeybind(e.key.toUpperCase()); setIsMenuListening(false); addToast(`Menu Keybind set to ${e.key.toUpperCase()}`); }
+      playSound('toggle');
+    };
+    const handleMouseDown = (e: MouseEvent) => {
+      if (!isListening) return;
+      e.preventDefault();
+      let btnName = "";
+      if (e.button === 1) btnName = "Middle Click";
+      else if (e.button === 2) btnName = "Right Click";
+      else if (e.button === 3) btnName = "XButton1";
+      else if (e.button === 4) btnName = "XButton2";
+      else btnName = `Mouse${e.button}`;
+      setKeybind(btnName); setIsListening(false); addToast(`Keybind set to ${btnName}`); playSound('toggle');
+    };
+    const preventContextMenu = (e: Event) => { if (isListening) e.preventDefault(); };
+    window.addEventListener("keydown", handleKeyDown); window.addEventListener("mousedown", handleMouseDown); window.addEventListener("contextmenu", preventContextMenu);
+    return () => { window.removeEventListener("keydown", handleKeyDown); window.removeEventListener("mousedown", handleMouseDown); window.removeEventListener("contextmenu", preventContextMenu); };
+  }, [isListening, isMenuListening]);
+
   const x = useMotionValue(0);
   const y = useMotionValue(0);
+  const mouseXSpring = useSpring(x, { stiffness: 300, damping: 20 });
+  const mouseYSpring = useSpring(y, { stiffness: 300, damping: 20 });
 
-  const mouseXSpring = useSpring(x, { stiffness: 150, damping: 20 });
-  const mouseYSpring = useSpring(y, { stiffness: 150, damping: 20 });
-
-  // Increased tilt from 7deg to 15deg for a harder swing
-  const rotateX = useTransform(mouseYSpring, [-0.5, 0.5], ["15deg", "-15deg"]);
-  const rotateY = useTransform(mouseXSpring, [-0.5, 0.5], ["-15deg", "15deg"]);
+  const rotateX = useTransform(mouseYSpring, [-0.5, 0.5], ["22deg", "-22deg"]);
+  const rotateY = useTransform(mouseXSpring, [-0.5, 0.5], ["-22deg", "22deg"]);
+  const translateX = useTransform(mouseXSpring, [-0.5, 0.5], ["-15px", "15px"]);
+  const translateY = useTransform(mouseYSpring, [-0.5, 0.5], ["-15px", "15px"]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    const xPct = (e.clientX - rect.left) / rect.width - 0.5;
-    const yPct = (e.clientY - rect.top) / rect.height - 0.5;
-    x.set(xPct);
-    y.set(yPct);
+    x.set((e.clientX - rect.left) / rect.width - 0.5);
+    y.set((e.clientY - rect.top) / rect.height - 0.5);
   };
 
-  const handleMouseLeave = () => {
-    x.set(0);
-    y.set(0);
+  const handleMouseLeave = () => { x.set(0); y.set(0); };
+
+  const handleCreateConfig = () => {
+    if (!newConfigName.trim()) return;
+    setConfigs([...configs, { id: Date.now().toString(), name: newConfigName }]);
+    addToast(`Config "${newConfigName}" created`); setNewConfigName(""); playSound('toggle');
+  };
+
+  const handleDeleteConfig = (id: string, name: string) => {
+    setConfigs(configs.filter(c => c.id !== id)); addToast(`Config "${name}" deleted`); playSound('toggle');
   };
 
   const navItems = [
@@ -40,205 +226,262 @@ export default function Home() {
     { name: "Settings", icon: <Settings size={18} /> },
   ];
 
-  // Reusable components for the menu rows
-  const SectionHeader = ({ title, icon }: { title: string, icon: React.ReactNode }) => (
-    <h3 className="text-sm font-semibold text-zinc-200 mb-3 flex items-center gap-2">
-      <span className="text-accent">{icon}</span> {title}
-    </h3>
-  );
-
-  const ToggleRow = ({ label, active = false }: { label: string, active?: boolean }) => (
-    <div className="flex items-center justify-between bg-panel/80 border border-border/50 rounded-lg p-3 mb-2">
-      <span className="text-sm text-zinc-400">{label}</span>
-      <button className={`w-10 h-5 rounded-full relative transition-colors focus:outline-none ${active ? 'bg-accent' : 'bg-zinc-700'}`}>
-        <div className={`w-4 h-4 rounded-full bg-panel absolute top-0.5 transition-transform ${active ? 'right-0.5' : 'left-0.5'}`} />
-      </button>
-    </div>
-  );
-
-  const SliderRow = ({ label, value }: { label: string, value: string }) => (
-    <div className="bg-panel/80 border border-border/50 rounded-lg p-3 mb-2 flex flex-col gap-3">
-      <div className="flex justify-between items-center">
-        <span className="text-sm text-zinc-400">{label}</span>
-        <span className="text-xs font-mono text-zinc-300">{value}</span>
-      </div>
-      <div className="w-full h-1.5 bg-zinc-800 rounded-full relative">
-        <div className="absolute top-0 left-0 h-full bg-accent rounded-full w-1/2"></div>
-        <div className="absolute top-1/2 -translate-y-1/2 left-1/2 w-3 h-3 bg-white rounded-full shadow cursor-pointer"></div>
-      </div>
-    </div>
-  );
-
-  const SelectRow = ({ label, value }: { label: string, value: string }) => (
-    <div className="flex items-center justify-between bg-panel/80 border border-border/50 rounded-lg p-3 mb-2">
-      <span className="text-sm text-zinc-400">{label}</span>
-      <button className="px-3 py-1.5 bg-zinc-800 border border-zinc-700 rounded text-xs text-zinc-300 flex items-center gap-2 hover:bg-zinc-700 transition-colors">
-        {value} <span className="text-zinc-500">▼</span>
-      </button>
-    </div>
-  );
-
   return (
     <main 
-      className="relative w-full h-screen overflow-hidden flex items-center justify-center bg-bg" 
-      onMouseMove={handleMouseMove} 
-      onMouseLeave={handleMouseLeave}
+      className="relative w-full h-screen overflow-hidden flex items-center justify-center bg-black" 
+      onMouseMove={handleMouseMove} onMouseLeave={handleMouseLeave}
+      style={{ cursor: "url('/cursor.cur'), auto" }}
     >
-      
-      {/* Character Background Layer */}
-      <div className="absolute left-0 bottom-0 w-[50%] h-full z-0 pointer-events-none opacity-80">
-        <Image 
-          src="/character.png" 
-          alt="Character" 
-          fill
-          className="object-cover object-left-bottom [mask-image:linear-gradient(to_right,rgba(0,0,0,1)_40%,rgba(0,0,0,0))]" 
-        />
-      </div>
+      {/* --- CINEMATIC PRELOADER (ZOOM OUT EXIT) --- */}
+      <AnimatePresence>
+        {isLoading && (
+          <motion.div 
+            initial={{ opacity: 1 }}
+            exit={{ opacity: 0, scale: 1.5, filter: "blur(20px)" }} // Zooms in and blurs out
+            transition={{ duration: 0.8, ease: "easeInOut" }}
+            className="fixed inset-0 z-[100] bg-black flex flex-col items-center justify-center"
+          >
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 1, ease: "easeOut" }}
+              className="flex flex-col items-center gap-6"
+            >
+              <Image src="/logo-text.png" alt="7purge" width={200} height={50} className="object-contain" />
+              <div className="w-64 h-1 bg-zinc-900 rounded-full overflow-hidden">
+                <motion.div 
+                  initial={{ width: "0%" }}
+                  animate={{ width: "100%" }}
+                  transition={{ duration: 2, ease: "easeInOut" }}
+                  className="h-full bg-zinc-300 shadow-[0_0_10px_rgba(255,255,255,0.5)]"
+                />
+              </div>
+              <span className="text-xs text-zinc-500 font-mono tracking-widest uppercase animate-pulse">
+                Preparing Your Experience...
+              </span>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-      {/* Top Navigation */}
-      <nav className="absolute top-0 left-0 w-full p-6 flex justify-between items-center z-20">
-        <Image src="/logo-text.png" alt="7rypurge" width={160} height={40} className="object-contain" />
-        <div className="flex gap-6 text-sm font-brand font-semibold tracking-widest text-muted uppercase">
-          <a href="#" className="hover:text-accent transition-colors">Requirements</a>
-          <a href="#" className="hover:text-accent transition-colors">Products</a>
-          <a href="#" className="hover:text-accent transition-colors">Discord</a>
-        </div>
-      </nav>
+      <CyberDust />
 
-      {/* Main Interface Window */}
+      {/* CHARACTER SLIDES IN FROM LEFT */}
       <motion.div 
-        style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-        className="glass-panel rounded-2xl w-[720px] h-[550px] flex flex-col overflow-hidden z-10 relative ml-[20%] mt-12 shadow-2xl"
+        initial={{ x: -100, opacity: 0 }}
+        animate={{ x: isLoading ? -100 : 0, opacity: isLoading ? 0 : 0.8 }}
+        transition={{ duration: 1.2, delay: 0.2, ease: "easeOut" }}
+        className="absolute left-0 bottom-0 w-[50%] h-full z-0 pointer-events-none"
       >
-        {/* Titlebar */}
-        <div className="w-full h-10 flex items-center justify-end px-4 gap-3 border-b border-border/50 bg-panel/50">
-          <div className="w-3 h-3 rounded-full bg-zinc-600 hover:bg-zinc-400 cursor-pointer transition-colors" />
-          <div className="w-3 h-3 rounded-full bg-zinc-600 hover:bg-zinc-400 cursor-pointer transition-colors" />
-          <div className="w-3 h-3 rounded-full bg-zinc-600 hover:bg-red-500 cursor-pointer transition-colors" />
-        </div>
-
-        <div className="flex h-full">
-          {/* Sidebar */}
-          <aside className="w-56 border-r border-border/50 bg-panel/30 flex flex-col justify-between">
-            <div>
-              <div className="p-5 flex items-center gap-3">
-                <Image src="/logo-icon.png" alt="Icon" width={24} height={24} className="object-contain" />
-                <span className="font-brand font-bold text-lg tracking-widest text-zinc-200">7RYPURGE</span>
-              </div>
-
-              <div className="px-3 flex flex-col gap-1">
-                {navItems.map((item) => (
-                  <button 
-                    key={item.name}
-                    onClick={() => setActiveTab(item.name)}
-                    className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all font-medium text-sm ${activeTab === item.name ? 'bg-accent/10 text-accent border border-accent/20' : 'text-muted hover:text-accent hover:bg-white/5'}`}
-                  >
-                    {item.icon}
-                    {item.name}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* User Profile (Name changed to Try) */}
-            <div className="p-3 m-3 rounded-xl bg-white/5 border border-white/5 flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-zinc-800 border border-zinc-700 flex items-center justify-center">
-                <span className="text-xs font-bold text-zinc-400">T</span>
-              </div>
-              <div>
-                <p className="text-sm font-semibold text-zinc-200">Try</p>
-                <p className="text-xs text-muted">Premium</p>
-              </div>
-            </div>
-          </aside>
-
-          {/* Content Workspace */}
-          <main className="flex-1 p-5 bg-gradient-to-br from-transparent to-panel/50 overflow-y-auto">
-            
-            {/* Status Pill */}
-            <div className="flex justify-end mb-4">
-              <div className="px-3 py-1 rounded-full border border-border bg-panel text-[11px] font-medium text-silver flex items-center gap-2">
-                <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]" />
-                Connected
-              </div>
-            </div>
-
-            {activeTab === "Combat" ? (
-              <div className="space-y-4">
-                
-                {/* 1. Aim Assist */}
-                <section>
-                  <SectionHeader title="Aim Assist" icon={<Crosshair size={16} />} />
-                  <ToggleRow label="Aim Assist" active={true} />
-                  <ToggleRow label="Always enabled" />
-                  <ToggleRow label="Aim closest target" />
-                  <div className="flex items-center justify-between bg-panel/80 border border-border/50 rounded-lg p-3 mb-2">
-                    <span className="text-sm text-zinc-400">Aim Assist Keybind</span>
-                    <button className="px-3 py-1.5 bg-zinc-800 border border-zinc-700 rounded text-xs font-mono text-zinc-300 hover:bg-zinc-700 transition-colors">XButton2</button>
-                  </div>
-                </section>
-
-                {/* 2. Detection Zone */}
-                <section>
-                  <SectionHeader title="Detection Zone" icon={<Eye size={16} />} />
-                  <ToggleRow label="FOV" active={true} />
-                  <ToggleRow label="Show FOV In OBS" active={true} />
-                  <SelectRow label="FOV Style" value="Circle" />
-                  <div className="flex items-center justify-between bg-panel/80 border border-border/50 rounded-lg p-3 mb-2">
-                    <span className="text-sm text-zinc-400">FOV Color</span>
-                    <div className="w-6 h-6 rounded border border-border bg-[#8080ff]"></div>
-                  </div>
-                  <SliderRow label="FOV Size" value="320 Size" />
-                </section>
-
-                {/* 3. Speed & Smoothness */}
-                <section>
-                  <SectionHeader title="Speed & Smoothness" icon={<Zap size={16} />} />
-                  <SliderRow label="Aimbot Speed" value="16" />
-                  <SliderRow label="Aim Calibration" value="62" />
-                </section>
-
-                {/* 4. Distance Smoothing */}
-                <section>
-                  <SectionHeader title="Distance Smoothing" icon={<Crosshair size={16} />} />
-                  <ToggleRow label="Distance-Aware Smoothing" />
-                </section>
-
-                {/* 5. Targeting */}
-                <section>
-                  <SectionHeader title="Targeting" icon={<Crosshair size={16} />} />
-                  <SelectRow label="Aiming Point" value="Head (Top)" />
-                  <SelectRow label="Detection Origin" value="Screen Center" />
-                </section>
-
-                {/* 6. Fine-tuning */}
-                <section>
-                  <SectionHeader title="Fine-tuning" icon={<Settings size={16} />} />
-                  <SliderRow label="Mouse Jitter" value="0 Jitter" />
-                  <SliderRow label="Y Offset (Up/Down)" value="0 px" />
-                  <SliderRow label="X Offset (Left/Right)" value="0 px" />
-                </section>
-
-                {/* 7. Humanizer */}
-                <section>
-                  <SectionHeader title="Humanizer" icon={<Shield size={16} />} />
-                  <ToggleRow label="Enabled" />
-                  <SliderRow label="Curve Strength" value="40" />
-                  <SliderRow label="Speed Variation" value="35" />
-                  <SliderRow label="Hand Tremor" value="25" />
-                  <SliderRow label="Overshoot" value="20" />
-                  <SliderRow label="Reaction Time" value="160 ms" />
-                </section>
-
-              </div>
-            ) : (
-              <div className="flex items-center justify-center h-[70%] text-muted text-sm">
-                {activeTab} settings coming soon.
-              </div>
-            )}
-          </main>
-        </div>
+        <Image src="/character.png" alt="Character" fill className="object-cover object-left-bottom [mask-image:linear-gradient(to_right,rgba(0,0,0,1)_40%,rgba(0,0,0,0))]" />
       </motion.div>
+
+      {/* NAVBAR SPRINGS DOWN */}
+      <motion.nav 
+        initial={{ y: -100, opacity: 0 }}
+        animate={{ y: isLoading ? -100 : 0, opacity: isLoading ? 0 : 1 }}
+        transition={{ type: "spring", stiffness: 100, damping: 20, delay: 0.4 }}
+        className="absolute top-0 left-0 w-full p-6 flex justify-between items-center z-20"
+      >
+        <Image src="/logo-text.png" alt="7purge" width={165} height={41} className="object-contain" />
+        <div className="flex gap-6 text-sm font-brand font-semibold tracking-widest text-muted uppercase">
+          <a href="#" onMouseEnter={() => playSound('hover')} onClick={() => playSound('tab')} className="hover:text-white transition-colors">Requirements</a>
+          <a href="#" onMouseEnter={() => playSound('hover')} onClick={() => playSound('tab')} className="hover:text-white transition-colors">Products</a>
+          <a href="#" onMouseEnter={() => playSound('hover')} onClick={() => playSound('tab')} className="hover:text-white transition-colors">Discord</a>
+        </div>
+      </motion.nav>
+
+      {/* WRAPPER FOR 3D PANEL ENTRANCE */}
+      <motion.div
+        initial={{ opacity: 0, y: 100, scale: 0.85, rotateZ: -3 }}
+        animate={{ 
+          opacity: isLoading ? 0 : 1, 
+          y: isLoading ? 100 : 0, 
+          scale: isLoading ? 0.85 : 1, 
+          rotateZ: isLoading ? -3 : 0 
+        }}
+        transition={{ type: "spring", stiffness: 70, damping: 15, delay: 0.5 }}
+        className="relative ml-[32%] mt-12 z-10"
+      >
+        {/* ACTUAL 3D TILT PANEL */}
+        <motion.div 
+          drag dragMomentum={false}
+          style={{ 
+            rotateX, rotateY, x: translateX, y: translateY, transformStyle: "preserve-3d",
+            background: `rgba(20, 20, 22, ${menuOpacity / 100})`, backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)",
+            border: "1px solid rgba(255, 255, 255, 0.05)", boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.8)"
+          }}
+          className="rounded-2xl w-[900px] h-[480px] flex flex-col overflow-hidden"
+        >
+          <div className="w-full h-10 flex items-center justify-end px-4 gap-3 border-b border-border/50 bg-panel/50">
+            <div className="w-3 h-3 rounded-full bg-zinc-600 hover:bg-zinc-400 cursor-pointer transition-colors" onMouseEnter={() => playSound('hover')} />
+            <div className="w-3 h-3 rounded-full bg-zinc-600 hover:bg-zinc-400 cursor-pointer transition-colors" onMouseEnter={() => playSound('hover')} />
+            <div className="w-3 h-3 rounded-full bg-zinc-600 hover:bg-red-500 cursor-pointer transition-colors" onMouseEnter={() => playSound('hover')} />
+          </div>
+
+          <div className="flex h-full">
+            <aside className="w-56 border-r border-border/50 bg-panel/30 flex flex-col justify-between">
+              <div>
+                <div className="p-5 flex items-center gap-3">
+                  <Image src="/logo-icon.png" alt="Icon" width={24} height={24} className="object-contain" />
+                  <span className="font-brand font-bold text-lg tracking-widest text-zinc-200">7PURGE</span>
+                </div>
+
+                <div className="px-3 flex flex-col gap-1">
+                  {navItems.map((item) => (
+                    <button 
+                      key={item.name} onMouseEnter={() => playSound('hover')}
+                      onClick={() => { playSound('tab'); setActiveTab(item.name); }}
+                      className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all font-medium text-sm focus:outline-none ${activeTab === item.name ? 'bg-white/10 text-white' : 'text-zinc-400 hover:text-white hover:bg-white/5'}`}
+                    >
+                      {item.icon} {item.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="p-3 m-3 rounded-xl bg-white/5 border border-white/5 flex items-center gap-3" onMouseEnter={() => playSound('hover')}>
+                <div className="w-8 h-8 rounded-lg bg-zinc-800 border border-zinc-700 flex items-center justify-center">
+                  <span className="text-xs font-bold text-zinc-400">T</span>
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-zinc-200">Try</p>
+                  <p className="text-xs text-muted">Premium</p>
+                </div>
+              </div>
+            </aside>
+
+            <main className="flex-1 p-5 bg-gradient-to-br from-transparent to-panel/50 overflow-y-auto">
+              <div className="flex justify-end mb-4">
+                <div className="px-3 py-1 rounded-full border border-border bg-panel text-[11px] font-medium text-silver flex items-center gap-2">
+                  <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]" /> Connected
+                </div>
+              </div>
+
+              {/* COMBAT */}
+              {activeTab === "Combat" && (
+                <div className="space-y-4">
+                  <section>
+                    <SectionHeader title="Aim Assist" icon={<Crosshair size={16} />} />
+                    <ToggleRow label="Aim Assist" defaultActive={true} addToast={addToast} />
+                    <ToggleRow label="Always enabled" addToast={addToast} />
+                    <ToggleRow label="Aim closest target" addToast={addToast} />
+                    <div className="flex items-center justify-between bg-panel/80 border border-border/50 rounded-lg p-3 mb-2">
+                      <span className="text-sm text-zinc-400">Aim Assist Keybind</span>
+                      <button onMouseEnter={() => playSound('hover')} onClick={() => { playSound('toggle'); setIsListening(true); }}
+                        className={`px-3 py-1.5 bg-zinc-800 border rounded text-xs font-mono transition-all active:scale-95 focus:outline-none ${isListening ? 'border-white text-white animate-pulse' : 'border-zinc-700 text-zinc-300 hover:bg-zinc-700'}`}
+                      >
+                        {isListening ? "Listening..." : keybind}
+                      </button>
+                    </div>
+                  </section>
+                  <section>
+                    <SectionHeader title="Detection Zone" icon={<Eye size={16} />} />
+                    <ToggleRow label="FOV" defaultActive={true} addToast={addToast} />
+                    <ToggleRow label="Show FOV In OBS" defaultActive={true} addToast={addToast} />
+                    <SelectRow label="FOV Style" options={["Circle", "Square", "Triangle"]} addToast={addToast} />
+                    <ColorRow label="FOV Color" defaultColor="#8080ff" />
+                    <SliderRow label="FOV Size" initialValue={320} min={0} max={640} unit="Size" addToast={addToast} />
+                  </section>
+                  <section>
+                    <SectionHeader title="Humanizer" icon={<Shield size={16} />} />
+                    <ToggleRow label="Enabled" addToast={addToast} />
+                    <SliderRow label="Curve Strength" initialValue={40} min={0} max={100} addToast={addToast} />
+                    <SliderRow label="Speed Variation" initialValue={35} min={0} max={100} addToast={addToast} />
+                  </section>
+                </div>
+              )}
+
+              {/* VISUALS */}
+              {activeTab === "Visuals" && (
+                <div className="space-y-4">
+                  <section>
+                    <SectionHeader title="Player ESP" icon={<Box size={16} />} />
+                    <ToggleRow label="Box ESP" defaultActive={true} addToast={addToast} />
+                    <SelectRow label="Box Style" options={["2D Flat", "3D Box", "Corner"]} addToast={addToast} />
+                    <ToggleRow label="Skeleton" defaultActive={true} addToast={addToast} />
+                    <ToggleRow label="Health Bar" defaultActive={true} addToast={addToast} />
+                  </section>
+                  <section>
+                    <SectionHeader title="Colors & Styling" icon={<Palette size={16} />} />
+                    <ColorRow label="Enemy Color" defaultColor="#ff0000" />
+                    <ColorRow label="Visible Color" defaultColor="#ffffff" />
+                  </section>
+                </div>
+              )}
+
+              {/* EXPLOITS */}
+              {activeTab === "Exploits" && (
+                <div className="flex items-center justify-center h-[70%] text-muted text-sm font-medium tracking-wide">
+                  Exploits settings coming soon.
+                </div>
+              )}
+
+              {/* CONFIGS */}
+              {activeTab === "Configs" && (
+                <div className="space-y-4">
+                  <section>
+                    <SectionHeader title="Create Config" icon={<Plus size={16} />} />
+                    <div className="flex gap-2">
+                      <input type="text" placeholder="Enter config name..." value={newConfigName} onChange={(e) => setNewConfigName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && handleCreateConfig()} className="flex-1 bg-panel/80 border border-border/50 rounded-lg p-3 text-sm text-zinc-200 outline-none focus:border-zinc-500 transition-colors" />
+                      <button onClick={handleCreateConfig} onMouseEnter={() => playSound('hover')} className="px-4 bg-zinc-200 hover:bg-white text-black font-semibold text-sm rounded-lg transition-colors active:scale-95">Create</button>
+                    </div>
+                  </section>
+                  <section>
+                    <SectionHeader title="Saved Configs" icon={<Database size={16} />} />
+                    <div className="space-y-2">
+                      {configs.map((cfg) => (
+                        <div key={cfg.id} className="flex items-center justify-between bg-panel/80 border border-border/50 rounded-lg p-3">
+                          <span className="text-sm text-zinc-300 font-medium">{cfg.name}</span>
+                          <div className="flex items-center gap-2">
+                            <button onClick={() => { playSound('toggle'); addToast(`Loaded ${cfg.name} config`); }} onMouseEnter={() => playSound('hover')} className="p-2 bg-zinc-800 hover:bg-zinc-700 rounded text-zinc-400 hover:text-white transition-colors" title="Load"><FolderOpen size={16} /></button>
+                            <button onClick={() => handleDeleteConfig(cfg.id, cfg.name)} onMouseEnter={() => playSound('hover')} className="p-2 bg-zinc-800 hover:bg-red-900/50 rounded text-zinc-400 hover:text-red-400 transition-colors" title="Delete"><Trash2 size={16} /></button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                </div>
+              )}
+
+              {/* SETTINGS */}
+              {activeTab === "Settings" && (
+                <div className="space-y-4">
+                  <section>
+                    <SectionHeader title="Interface" icon={<Settings size={16} />} />
+                    <ToggleRow label="UI Sounds" defaultActive={true} addToast={addToast} onToggle={(val) => { globalSoundsEnabled = val; }} />
+                    <SliderRow label="Menu Opacity" initialValue={menuOpacity} min={30} max={100} unit="%" addToast={addToast} onChange={(val) => setMenuOpacity(val)} />
+                  </section>
+                  <section>
+                    <SectionHeader title="System" icon={<Shield size={16} />} />
+                    <div className="flex items-center justify-between bg-panel/80 border border-border/50 rounded-lg p-3 mb-2">
+                      <span className="text-sm text-zinc-400">Menu Keybind</span>
+                      <button onMouseEnter={() => playSound('hover')} onClick={() => { playSound('toggle'); setIsMenuListening(true); }}
+                        className={`px-3 py-1.5 bg-zinc-800 border rounded text-xs font-mono transition-all active:scale-95 focus:outline-none ${isMenuListening ? 'border-white text-white animate-pulse' : 'border-zinc-700 text-zinc-300 hover:bg-zinc-700'}`}
+                      >
+                        {isMenuListening ? "Listening..." : menuKeybind}
+                      </button>
+                    </div>
+                    <button onClick={() => window.location.reload()} onMouseEnter={() => playSound('hover')} className="w-full mt-4 flex items-center justify-center gap-2 bg-red-900/20 hover:bg-red-900/40 border border-red-900/50 text-red-400 font-semibold text-sm rounded-lg p-3 transition-colors active:scale-95">
+                      <RotateCcw size={16} /> Reset to Defaults
+                    </button>
+                  </section>
+                </div>
+              )}
+            </main>
+          </div>
+        </motion.div>
+      </motion.div>
+
+      <div className="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none">
+        <AnimatePresence>
+          {toasts.map((toast) => (
+            <motion.div key={toast.id} initial={{ opacity: 0, x: 20, scale: 0.95 }} animate={{ opacity: 1, x: 0, scale: 1 }} exit={{ opacity: 0, x: 10, scale: 0.95 }} className="bg-[#18181b]/90 border border-zinc-800 text-zinc-200 text-[11px] font-medium px-3 py-2 rounded-md shadow-lg flex items-center gap-2 backdrop-blur-md">
+              <div className="w-1.5 h-1.5 rounded-full bg-zinc-200 shadow-[0_0_6px_rgba(255,255,255,0.8)]" /> {toast.message}
+            </motion.div>
+          ))}
+        </AnimatePresence>
+      </div>
     </main>
   );
 }
