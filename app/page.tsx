@@ -638,64 +638,105 @@ export default function Home() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.35 }}
-            className="fixed inset-0 z-[80] bg-black/95 backdrop-blur-sm"
+            className="fixed inset-0 z-[80] bg-black/95 backdrop-blur-md"
             onClick={() => setSelectedProduct(null)}
           >
             <motion.div
-              initial={{ x: "100%", opacity: 0 }}
-              animate={{ x: 0, opacity: 1 }}
-              exit={{ x: "100%", opacity: 0 }}
-              transition={{ type: "spring", stiffness: 90, damping: 20 }}
+              initial={{ clipPath: "inset(0 0 0 100%)" }}
+              animate={{ clipPath: "inset(0 0 0 0%)" }}
+              exit={{ clipPath: "inset(0 0 0 100%)" }}
+              transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
               onClick={(e) => e.stopPropagation()}
-              className="absolute right-0 top-0 h-full w-full max-w-[560px] bg-black border-l border-zinc-900 p-12 flex flex-col"
+              className="absolute right-0 top-0 h-full w-full max-w-[560px] bg-[#050505] border-l border-zinc-800/60 p-12 flex flex-col shadow-[-20px_0_60px_rgba(0,0,0,0.9)] overflow-hidden"
             >
+              {/* Dark background texture */}
+              <div className="absolute inset-0 pointer-events-none opacity-20" style={{ backgroundImage: "radial-gradient(circle at 100% 0%, #111 0%, transparent 70%)" }} />
+
               <button
                 onClick={() => { playSound('toggle'); setSelectedProduct(null); }}
                 onMouseEnter={() => playSound('hover')}
-                className="absolute top-8 right-8 text-zinc-600 hover:text-white transition-colors"
+                className="absolute top-8 right-8 text-zinc-600 hover:text-white transition-colors z-20"
               >
                 <X size={20} />
               </button>
 
-              <div className="flex flex-col gap-1">
-                <span className={`text-[10px] font-mono tracking-[0.3em] uppercase ${selectedProduct.tagColor}`}>
+              <div className="relative z-10 flex flex-col gap-1">
+                <motion.span 
+                  initial={{ opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.3 }}
+                  className={`text-[10px] font-mono tracking-[0.4em] uppercase ${selectedProduct.tagColor}`}
+                >
                   {selectedProduct.tag}
-                </span>
-                <h2 className="font-brand font-bold text-4xl tracking-widest uppercase text-white mt-2">
+                </motion.span>
+                <motion.h2 
+                  initial={{ opacity: 0, y: 10, filter: "blur(4px)" }}
+                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  transition={{ delay: 0.35, duration: 0.5 }}
+                  className="font-brand font-black text-5xl tracking-tighter uppercase text-zinc-100 mt-2 drop-shadow-[0_0_15px_rgba(255,255,255,0.1)]"
+                >
                   {selectedProduct.name}
-                </h2>
-                <p className="text-sm text-zinc-500 font-mono mt-2">{selectedProduct.line}</p>
+                </motion.h2>
+                <motion.p 
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.45 }}
+                  className="text-xs text-zinc-500 font-mono mt-3 tracking-wider uppercase"
+                >
+                  {selectedProduct.line}
+                </motion.p>
               </div>
 
-              <div className="h-px w-12 bg-zinc-800 my-8" />
+              <motion.div 
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ delay: 0.5, duration: 0.6, ease: "circOut" }}
+                className="h-px w-full bg-gradient-to-r from-zinc-800 to-transparent my-8 origin-left" 
+              />
 
-              <div className="flex flex-col gap-3">
+              <div className="relative z-10 flex flex-col gap-1">
                 {selectedProduct.features.map((f, i) => (
                   <motion.div
                     key={i}
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.15 + i * 0.05 }}
-                    className="flex items-start gap-3"
+                    initial={{ opacity: 0, x: 20, filter: "blur(2px)" }}
+                    animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
+                    transition={{ delay: 0.55 + i * 0.05, duration: 0.4 }}
+                    className="group flex items-center gap-4 py-2.5 border-b border-zinc-900/50 last:border-0 hover:bg-white/[0.02] transition-colors cursor-default"
                   >
-                    <span className="text-zinc-700 font-mono text-xs mt-1">0{i + 1}</span>
-                    <span className="text-sm text-zinc-300">{f}</span>
+                    <span className="text-zinc-700 font-mono text-xs group-hover:text-zinc-300 transition-colors">
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
+                    <span className="text-sm text-zinc-400 font-mono tracking-wide group-hover:text-white transition-colors group-hover:translate-x-1 duration-300">
+                      {f}
+                    </span>
                   </motion.div>
                 ))}
               </div>
 
-              <div className="h-px w-full bg-zinc-900 my-8" />
+              <motion.div 
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ delay: 0.7, duration: 0.6, ease: "circOut" }}
+                className="h-px w-full bg-zinc-900 my-8 origin-left" 
+              />
 
-              <p className="text-xs text-zinc-600 font-mono leading-relaxed">{selectedProduct.notes}</p>
+              <motion.p 
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.8 }}
+                className="relative z-10 text-[10px] text-zinc-600 font-mono leading-relaxed uppercase tracking-widest"
+              >
+                {selectedProduct.notes}
+              </motion.p>
 
-              <div className="mt-auto pt-8">
+              <div className="mt-auto pt-8 relative z-10">
                 <button
                   onClick={() => { playSound('tab'); window.open("https://discord.gg/", "_blank"); }}
                   onMouseEnter={() => playSound('hover')}
-                  className="group flex items-center gap-3 text-zinc-400 hover:text-white transition-colors"
+                  className="group flex items-center gap-4 text-zinc-500 hover:text-white transition-colors"
                 >
-                  <span className="text-xs font-mono tracking-[0.2em] uppercase">Acquire via Discord</span>
-                  <span className="w-8 h-px bg-zinc-700 group-hover:bg-white transition-colors" />
+                  <span className="text-xs font-mono tracking-[0.3em] uppercase">Acquire via Discord</span>
+                  <span className="w-12 h-px bg-zinc-800 group-hover:bg-white transition-all duration-500" />
                 </button>
               </div>
             </motion.div>
