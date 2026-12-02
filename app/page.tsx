@@ -2,11 +2,13 @@
 
 import { useState } from "react";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
-import { Crosshair, Eye, Settings, Shield, Database, Zap, Box, Palette, Globe } from "lucide-react";
+import { Crosshair, Eye, Settings, Shield, Database, Zap, Box, Palette, Globe, Save, RotateCcw, Play } from "lucide-react";
 import Image from "next/image";
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState("Combat");
+  const [newConfigName, setNewConfigName] = useState("");
+  const [configs, setConfigs] = useState(["Default", "Legit", "Rage"]);
 
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -30,6 +32,18 @@ export default function Home() {
   const handleMouseLeave = () => {
     x.set(0);
     y.set(0);
+  };
+
+  const handleSaveConfig = () => {
+    if (newConfigName.trim() && !configs.includes(newConfigName.trim())) {
+      setConfigs([...configs, newConfigName.trim()]);
+      setNewConfigName("");
+    }
+  };
+
+  const handleReset = () => {
+    setConfigs(["Default"]);
+    setNewConfigName("");
   };
 
   const navItems = [
@@ -302,9 +316,63 @@ export default function Home() {
               </div>
             )}
 
-            {activeTab !== "Combat" && activeTab !== "Visuals" && (
+            {activeTab === "Configs" && (
+              <div className="space-y-4">
+                <section>
+                  <SectionHeader title="Saved Configs" icon={<Database size={16} />} />
+                  {configs.map((cfg, idx) => (
+                    <div key={idx} className="flex items-center justify-between bg-panel/80 border border-border/50 rounded-lg p-3 mb-2">
+                      <span className="text-sm font-medium text-zinc-200">{cfg}</span>
+                      <button className="flex items-center gap-1 px-3 py-1.5 bg-accent/10 border border-accent/20 rounded text-xs text-accent hover:bg-accent/20 transition-colors">
+                        <Play size={12} /> Load
+                      </button>
+                    </div>
+                  ))}
+                </section>
+
+                <section>
+                  <SectionHeader title="Create New" icon={<Save size={16} />} />
+                  <div className="flex items-center gap-2 bg-panel/80 border border-border/50 rounded-lg p-2 mb-2">
+                    <input 
+                      type="text" 
+                      placeholder="Config Name..." 
+                      value={newConfigName}
+                      onChange={(e) => setNewConfigName(e.target.value)}
+                      className="flex-1 bg-transparent text-sm text-zinc-200 outline-none px-2 placeholder:text-zinc-600"
+                    />
+                    <button 
+                      onClick={handleSaveConfig}
+                      className="px-3 py-1.5 bg-accent text-bg font-semibold rounded text-xs hover:bg-accent/90 transition-colors"
+                    >
+                      Save
+                    </button>
+                  </div>
+                </section>
+
+                <section>
+                  <SectionHeader title="Danger Zone" icon={<RotateCcw size={16} />} />
+                  <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-3 flex items-center justify-between">
+                    <span className="text-sm text-red-400">Reset all settings to default</span>
+                    <button 
+                      onClick={handleReset}
+                      className="px-3 py-1.5 bg-red-500/20 text-red-400 border border-red-500/30 rounded text-xs hover:bg-red-500/30 transition-colors font-semibold"
+                    >
+                      Reset
+                    </button>
+                  </div>
+                </section>
+              </div>
+            )}
+
+            {activeTab === "Exploits" && (
               <div className="flex items-center justify-center h-[70%] text-muted text-sm">
-                {activeTab} settings coming soon.
+                Exploits settings coming soon.
+              </div>
+            )}
+
+            {activeTab === "Settings" && (
+              <div className="flex items-center justify-center h-[70%] text-muted text-sm">
+                Settings coming soon.
               </div>
             )}
           </main>
