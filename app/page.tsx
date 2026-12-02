@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { motion, useMotionValue, useSpring, useTransform, AnimatePresence } from "framer-motion";
-import { Crosshair, Eye, Settings, Shield, Database, Zap, Box, Palette, Globe, Plus, Trash2, FolderOpen, RotateCcw } from "lucide-react";
+import { Crosshair, Eye, Settings, Shield, Database, Zap, Box, Palette, Globe, Plus, Trash2, FolderOpen, RotateCcw, CheckCircle, ShoppingCart, Star, MessageSquare } from "lucide-react";
 import Image from "next/image";
 
 // --- DEEP & CALM LUXURY SOUND SYNTHESIZER ---
@@ -175,7 +175,7 @@ export default function Home() {
       playSound('toggle');
     };
     const handleMouseDown = (e: MouseEvent) => {
-      if (!isListening) return;
+      if (!isListening && !isMenuListening) return;
       e.preventDefault();
       let btnName = "";
       if (e.button === 1) btnName = "Middle Click";
@@ -183,9 +183,16 @@ export default function Home() {
       else if (e.button === 3) btnName = "XButton1";
       else if (e.button === 4) btnName = "XButton2";
       else btnName = `Mouse${e.button}`;
-      setKeybind(btnName); setIsListening(false); addToast(`Keybind set to ${btnName}`); playSound('toggle');
+      
+      if (isListening) {
+        setKeybind(btnName); setIsListening(false); addToast(`Aim Keybind set to ${btnName}`);
+      }
+      if (isMenuListening) {
+        setMenuKeybind(btnName); setIsMenuListening(false); addToast(`Menu Keybind set to ${btnName}`);
+      }
+      playSound('toggle');
     };
-    const preventContextMenu = (e: Event) => { if (isListening) e.preventDefault(); };
+    const preventContextMenu = (e: Event) => { if (isListening || isMenuListening) e.preventDefault(); };
     window.addEventListener("keydown", handleKeyDown); window.addEventListener("mousedown", handleMouseDown); window.addEventListener("contextmenu", preventContextMenu);
     return () => { window.removeEventListener("keydown", handleKeyDown); window.removeEventListener("mousedown", handleMouseDown); window.removeEventListener("contextmenu", preventContextMenu); };
   }, [isListening, isMenuListening]);
@@ -223,6 +230,9 @@ export default function Home() {
     { name: "Visuals", icon: <Eye size={18} /> },
     { name: "Exploits", icon: <Zap size={18} /> },
     { name: "Configs", icon: <Database size={18} /> },
+    { name: "Status", icon: <CheckCircle size={18} /> },
+    { name: "Store", icon: <ShoppingCart size={18} /> },
+    { name: "Vouches", icon: <Star size={18} /> },
     { name: "Settings", icon: <Settings size={18} /> },
   ];
 
@@ -439,6 +449,87 @@ export default function Home() {
                           </div>
                         </div>
                       ))}
+                    </div>
+                  </section>
+                </div>
+              )}
+
+              {/* STATUS */}
+              {activeTab === "Status" && (
+                <div className="space-y-4">
+                  <section>
+                    <SectionHeader title="Game Status" icon={<CheckCircle size={16} />} />
+                    <div className="bg-panel/80 border border-border/50 rounded-lg p-3 mb-2 flex items-center justify-between">
+                      <span className="text-sm text-zinc-400">Counter-Strike 2</span>
+                      <span className="text-xs font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-1 rounded">Undetected</span>
+                    </div>
+                    <div className="bg-panel/80 border border-border/50 rounded-lg p-3 mb-2 flex items-center justify-between">
+                      <span className="text-sm text-zinc-400">FiveM</span>
+                      <span className="text-xs font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-1 rounded">Undetected</span>
+                    </div>
+                    <div className="bg-panel/80 border border-border/50 rounded-lg p-3 mb-2 flex items-center justify-between">
+                      <span className="text-sm text-zinc-400">Fortnite</span>
+                      <span className="text-xs font-semibold text-yellow-400 bg-yellow-500/10 px-2 py-1 rounded">Updating</span>
+                    </div>
+                    <div className="bg-panel/80 border border-border/50 rounded-lg p-3 mb-2 flex items-center justify-between">
+                      <span className="text-sm text-zinc-400">Roblox</span>
+                      <span className="text-xs font-semibold text-red-400 bg-red-500/10 px-2 py-1 rounded">Detected</span>
+                    </div>
+                  </section>
+                </div>
+              )}
+
+              {/* STORE */}
+              {activeTab === "Store" && (
+                <div className="space-y-4">
+                  <section>
+                    <SectionHeader title="Products" icon={<ShoppingCart size={16} />} />
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="bg-panel/80 border border-border/50 rounded-lg p-4 flex flex-col gap-2">
+                        <span className="text-sm font-semibold text-zinc-200">CS2 Monthly</span>
+                        <span className="text-xs text-zinc-400">Undetected External</span>
+                        <span className="text-lg font-bold text-white mt-2">$30</span>
+                        <button onClick={() => addToast("Redirecting to checkout...")} onMouseEnter={() => playSound('hover')} className="mt-2 w-full py-2 bg-zinc-200 hover:bg-white text-black font-semibold text-xs rounded transition-colors">Buy Now</button>
+                      </div>
+                      <div className="bg-panel/80 border border-border/50 rounded-lg p-4 flex flex-col gap-2">
+                        <span className="text-sm font-semibold text-zinc-200">HWID Spoofer</span>
+                        <span className="text-xs text-zinc-400">Permanent Clean</span>
+                        <span className="text-lg font-bold text-white mt-2">$20</span>
+                        <button onClick={() => addToast("Redirecting to checkout...")} onMouseEnter={() => playSound('hover')} className="mt-2 w-full py-2 bg-zinc-200 hover:bg-white text-black font-semibold text-xs rounded transition-colors">Buy Now</button>
+                      </div>
+                      <div className="bg-panel/80 border border-border/50 rounded-lg p-4 flex flex-col gap-2">
+                        <span className="text-sm font-semibold text-zinc-200">FiveM Access</span>
+                        <span className="text-xs text-zinc-400">Undetected Script</span>
+                        <span className="text-lg font-bold text-white mt-2">$25</span>
+                        <button onClick={() => addToast("Redirecting to checkout...")} onMouseEnter={() => playSound('hover')} className="mt-2 w-full py-2 bg-zinc-200 hover:bg-white text-black font-semibold text-xs rounded transition-colors">Buy Now</button>
+                      </div>
+                      <div className="bg-panel/80 border border-border/50 rounded-lg p-4 flex flex-col gap-2">
+                        <span className="text-sm font-semibold text-zinc-200">Fortnite Access</span>
+                        <span className="text-xs text-zinc-400">Lifetime License</span>
+                        <span className="text-lg font-bold text-white mt-2">$45</span>
+                        <button onClick={() => addToast("Redirecting to checkout...")} onMouseEnter={() => playSound('hover')} className="mt-2 w-full py-2 bg-zinc-200 hover:bg-white text-black font-semibold text-xs rounded transition-colors">Buy Now</button>
+                      </div>
+                    </div>
+                  </section>
+                </div>
+              )}
+
+              {/* VOUCHES */}
+              {activeTab === "Vouches" && (
+                <div className="space-y-4">
+                  <section>
+                    <SectionHeader title="Recent Vouches" icon={<Star size={16} />} />
+                    <div className="bg-panel/80 border border-border/50 rounded-lg p-3 mb-2 flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-zinc-200">@clarity_gg</span>
+                      <p className="text-xs text-zinc-400">"spoofer worked first try, hwid ban cleared on valorant. legit."</p>
+                    </div>
+                    <div className="bg-panel/80 border border-border/50 rounded-lg p-3 mb-2 flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-zinc-200">@v0id</span>
+                      <p className="text-xs text-zinc-400">"cs2 cheat is clean, no crash. aimbot smooth asf."</p>
+                    </div>
+                    <div className="bg-panel/80 border border-border/50 rounded-lg p-3 mb-2 flex flex-col gap-1">
+                      <span className="text-xs font-semibold text-zinc-200">@nyx</span>
+                      <p className="text-xs text-zinc-400">"fivem works on most servers, support is fast."</p>
                     </div>
                   </section>
                 </div>
