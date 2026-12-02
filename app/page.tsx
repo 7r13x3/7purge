@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
-import { Crosshair, Eye, Settings, Shield, Database, Zap } from "lucide-react";
+import { Crosshair, Eye, Settings, Shield, Database, Zap, Box, Palette, Globe } from "lucide-react";
 import Image from "next/image";
 
 export default function Home() {
@@ -11,15 +11,11 @@ export default function Home() {
   const x = useMotionValue(0);
   const y = useMotionValue(0);
 
-  // Increased stiffness and lowered damping for a faster, snappier reaction
   const mouseXSpring = useSpring(x, { stiffness: 300, damping: 20 });
   const mouseYSpring = useSpring(y, { stiffness: 300, damping: 20 });
 
-  // Increased tilt to 22 degrees for a more dramatic swing
   const rotateX = useTransform(mouseYSpring, [-0.5, 0.5], ["22deg", "-22deg"]);
   const rotateY = useTransform(mouseXSpring, [-0.5, 0.5], ["-22deg", "22deg"]);
-  
-  // Optional: Add a subtle translate so the panel follows the mouse slightly
   const translateX = useTransform(mouseXSpring, [-0.5, 0.5], ["-15px", "15px"]);
   const translateY = useTransform(mouseYSpring, [-0.5, 0.5], ["-15px", "15px"]);
 
@@ -111,6 +107,13 @@ export default function Home() {
     );
   };
 
+  const ColorRow = ({ label, defaultColor }: { label: string, defaultColor: string }) => (
+    <div className="flex items-center justify-between bg-panel/80 border border-border/50 rounded-lg p-3 mb-2">
+      <span className="text-sm text-zinc-400">{label}</span>
+      <input type="color" defaultValue={defaultColor} className="w-8 h-6 rounded border border-border bg-transparent cursor-pointer" />
+    </div>
+  );
+
   return (
     <main 
       className="relative w-full h-screen overflow-hidden flex items-center justify-center bg-bg" 
@@ -136,14 +139,7 @@ export default function Home() {
       </nav>
 
       <motion.div 
-        style={{ 
-          rotateX, 
-          rotateY, 
-          x: translateX, 
-          y: translateY,
-          transformStyle: "preserve-3d" 
-        }}
-        // Moved right using ml-[32%]
+        style={{ rotateX, rotateY, x: translateX, y: translateY, transformStyle: "preserve-3d" }}
         className="glass-panel rounded-2xl w-[900px] h-[480px] flex flex-col overflow-hidden z-10 relative ml-[32%] mt-12 shadow-2xl"
       >
         <div className="w-full h-10 flex items-center justify-end px-4 gap-3 border-b border-border/50 bg-panel/50">
@@ -193,9 +189,8 @@ export default function Home() {
               </div>
             </div>
 
-            {activeTab === "Combat" ? (
+            {activeTab === "Combat" && (
               <div className="space-y-4">
-                
                 <section>
                   <SectionHeader title="Aim Assist" icon={<Crosshair size={16} />} />
                   <ToggleRow label="Aim Assist" defaultActive={true} />
@@ -212,10 +207,7 @@ export default function Home() {
                   <ToggleRow label="FOV" defaultActive={true} />
                   <ToggleRow label="Show FOV In OBS" defaultActive={true} />
                   <SelectRow label="FOV Style" options={["Circle", "Square", "Triangle"]} />
-                  <div className="flex items-center justify-between bg-panel/80 border border-border/50 rounded-lg p-3 mb-2">
-                    <span className="text-sm text-zinc-400">FOV Color</span>
-                    <input type="color" defaultValue="#8080ff" className="w-8 h-6 rounded border border-border bg-transparent cursor-pointer" />
-                  </div>
+                  <ColorRow label="FOV Color" defaultColor="#8080ff" />
                   <SliderRow label="FOV Size" initialValue={320} min={0} max={640} unit="Size" />
                 </section>
 
@@ -252,9 +244,65 @@ export default function Home() {
                   <SliderRow label="Overshoot" initialValue={20} min={0} max={100} />
                   <SliderRow label="Reaction Time" initialValue={160} min={0} max={400} unit="ms" />
                 </section>
-
               </div>
-            ) : (
+            )}
+
+            {activeTab === "Visuals" && (
+              <div className="space-y-4">
+                <section>
+                  <SectionHeader title="Player ESP" icon={<Box size={16} />} />
+                  <ToggleRow label="Box ESP" defaultActive={true} />
+                  <SelectRow label="Box Style" options={["2D Flat", "3D Box", "Corner"]} />
+                  <ToggleRow label="Skeleton" defaultActive={true} />
+                  <ToggleRow label="Health Bar" defaultActive={true} />
+                  <ToggleRow label="Armor Bar" />
+                  <ToggleRow label="Player Name" defaultActive={true} />
+                  <ToggleRow label="Distance" />
+                  <ToggleRow label="Tracers" />
+                  <SelectRow label="Tracer Origin" options={["Top", "Bottom", "Crosshair"]} />
+                </section>
+
+                <section>
+                  <SectionHeader title="Chams" icon={<Shield size={16} />} />
+                  <ToggleRow label="Player Chams" defaultActive={true} />
+                  <SelectRow label="Chams Style" options={["Flat", "Glow", "Wireframe"]} />
+                  <ToggleRow label="Visible Chams" />
+                  <ToggleRow label="Occluded Chams (XQZ)" />
+                  <ToggleRow label="Hand Chams" />
+                  <ToggleRow label="Weapon Chams" />
+                </section>
+
+                <section>
+                  <SectionHeader title="Colors & Styling" icon={<Palette size={16} />} />
+                  <ColorRow label="Enemy Color" defaultColor="#ff0000" />
+                  <ColorRow label="Team Color" defaultColor="#00ff00" />
+                  <ColorRow label="Visible Color" defaultColor="#ffffff" />
+                  <ColorRow label="Occluded Color" defaultColor="#ff00ff" />
+                  <ToggleRow label="Rainbow Mode" />
+                </section>
+
+                <section>
+                  <SectionHeader title="World ESP" icon={<Globe size={16} />} />
+                  <ToggleRow label="Loot / Items" />
+                  <ToggleRow label="Vehicles" />
+                  <ToggleRow label="Dropped Weapons" />
+                  <ToggleRow label="Bomb / Objective" />
+                  <ToggleRow label="Grenades / Projectiles" />
+                </section>
+
+                <section>
+                  <SectionHeader title="Misc Visuals" icon={<Eye size={16} />} />
+                  <ToggleRow label="Remove Flash" />
+                  <ToggleRow label="Remove Smoke" />
+                  <ToggleRow label="Remove Scope" />
+                  <ToggleRow label="Radar" />
+                  <SliderRow label="FOV Changer" initialValue={90} min={60} max={120} unit="deg" />
+                  <ToggleRow label="Stream-Proof Mode" defaultActive={true} />
+                </section>
+              </div>
+            )}
+
+            {activeTab !== "Combat" && activeTab !== "Visuals" && (
               <div className="flex items-center justify-center h-[70%] text-muted text-sm">
                 {activeTab} settings coming soon.
               </div>
