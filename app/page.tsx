@@ -694,7 +694,7 @@ export default function Home() {
             transition={{ duration: 0.4 }}
             onMouseMove={handleReqMouseMove}
             onMouseLeave={handleReqMouseLeave}
-            className="fixed inset-0 z-[250] bg-black overflow-hidden"
+            className="fixed inset-0 z-[250] bg-black overflow-hidden isolation-isolate"
           >
             {/* base void */}
             <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(ellipse at 50% 40%, #0b0b0c 0%, #000 65%)" }} />
@@ -842,24 +842,28 @@ export default function Home() {
                 </div>
 
                 {/* RIGHT COLUMN — THE ENTITY IMAGE */}
-                <div className="col-span-12 lg:col-span-5 relative min-h-[400px] lg:min-h-0 z-10 pointer-events-none">
+                <div className="col-span-12 lg:col-span-5 relative min-h-[500px] z-10 pointer-events-none">
                   <motion.div
                     initial={{ opacity: 0, scale: 0.95, y: 30 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     transition={{ duration: 1.2, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                    className="absolute top-0 bottom-0 right-0 w-[140%] max-w-[800px] flex justify-end"
+                    className="absolute top-0 bottom-0 right-0 w-[150%] max-w-[800px] flex justify-end"
                     style={{ transform: "translateZ(30px)" }}
                   >
                     <motion.div
                       animate={{ y: [-4, 4, -4] }}
                       transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-                      className="relative w-full h-full mix-blend-lighten [mask-image:linear-gradient(to_left,black_40%,transparent_100%),linear-gradient(to_top,black_70%,transparent_100%)] [mask-composite:intersect]"
+                      className="relative w-full h-full mix-blend-lighten"
+                      style={{
+                        maskImage: "radial-gradient(ellipse at 70% 60%, black 40%, transparent 75%)",
+                        WebkitMaskImage: "radial-gradient(ellipse at 70% 60%, black 40%, transparent 75%)",
+                      }}
                     >
                       <Image
                         src="/req-entity.png"
                         alt="Entity"
                         fill
-                        className="object-contain object-bottom pointer-events-none"
+                        className="object-contain object-bottom pointer-events-none opacity-90"
                         priority
                       />
                     </motion.div>
