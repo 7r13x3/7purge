@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useEffect, useCallback, ReactNode, MouseEvent } from "react";
+import { useState, useEffect, useCallback, ReactNode, MouseEvent, useMemo } from "react";
 import { motion, useMotionValue, useSpring, useTransform, AnimatePresence } from "framer-motion";
-import { Crosshair, Eye, Settings, Shield, Database, Zap, Box, Palette, Plus, Trash2, FolderOpen, RotateCcw, X, Cpu, HardDrive, Monitor, Terminal } from "lucide-react";
+import { Crosshair, Eye, Settings, Shield, Database, Zap, Box, Palette, Plus, Trash2, FolderOpen, RotateCcw, X, Cpu, HardDrive, Monitor } from "lucide-react";
 import Image from "next/image";
 
 // --- DEEP & CALM LUXURY SOUND SYNTHESIZER ---
@@ -117,66 +117,32 @@ const PRODUCTS: Product[] = [
   },
 ];
 
-// --- REQUIREMENTS LEDGER DATA ---
-interface LedgerRow {
+// --- DIAGNOSTIC DATA ---
+interface DiagNode {
+  id: string;
   code: string;
   label: string;
   spec: string;
+  metric: number;
+  unit: string;
   note: string;
-  status: "PASS" | "FAIL" | "WARN";
+  status: "STABLE" | "MARGINAL" | "CRITICAL";
 }
 
-const LEDGER: LedgerRow[] = [
-  {
-    code: "0x01",
-    label: "CPU VECTOR",
-    spec: "i5-8400 / Ryzen 5 2600",
-    note: "AVX2 mandatory. SMT preferred. >6 threads recommended.",
-    status: "PASS",
-  },
-  {
-    code: "0x02",
-    label: "MEM CEILING",
-    spec: "8 GB DDR4 MIN",
-    note: "16 GB for multi-instance. Capacity only — timings ignored.",
-    status: "PASS",
-  },
-  {
-    code: "0x03",
-    label: "GPU BUS",
-    spec: "GTX 1060 / RX 580",
-    note: "DX11+ required. 1 GB VRAM headroom for overlay compositing.",
-    status: "PASS",
-  },
-  {
-    code: "0x04",
-    label: "KERNEL ENV",
-    spec: "WIN 10 / 11 x64",
-    note: "Secure Boot + TPM 2.0 + HVCI + Memory Integrity MUST be OFF.",
-    status: "WARN",
-  },
-  {
-    code: "0x05",
-    label: "HYPERVISOR",
-    spec: "HYPER-V / VBS DISABLED",
-    note: "VBS, Sandbox, and Windows Defender Core Isolation interfere.",
-    status: "WARN",
-  },
-  {
-    code: "0x06",
-    label: "DRIVER PATH",
-    spec: "RING-0 MANUAL MAP",
-    note: "Test-signing mode or signed loader required. PatchGuard-aware.",
-    status: "FAIL",
-  },
-  {
-    code: "0x07",
-    label: "ANTI-CHEAT",
-    spec: "NO KERNEL AC ACTIVE",
-    note: "Disable Vanguard, EAC, BE services before attaching.",
-    status: "FAIL",
-  },
+const DIAG_NODES: DiagNode[] = [
+  { id: "n1", code: "CPU·VEC", label: "Processor", spec: "i5-8400 / Ryzen 5 2600", metric: 92, unit: "%", note: "AVX2 required. SMT recommended.", status: "STABLE" },
+  { id: "n2", code: "MEM·CEIL", label: "Memory", spec: "8 GB DDR4 MIN", metric: 78, unit: "%", note: "Capacity ceiling only. Timings ignored.", status: "STABLE" },
+  { id: "n3", code: "GPU·BUS", label: "Graphics", spec: "GTX 1060 / RX 580", metric: 86, unit: "%", note: "DX11+. 1 GB VRAM headroom needed.", status: "STABLE" },
+  { id: "n4", code: "KRN·ENV", label: "Kernel Env", spec: "WIN 10 / 11 x64", metric: 61, unit: "%", note: "Secure Boot + TPM 2.0 + HVCI OFF.", status: "MARGINAL" },
+  { id: "n5", code: "HYP·VBS", label: "Hypervisor", spec: "HYPER-V / VBS OFF", metric: 44, unit: "%", note: "VBS + Sandbox break manual mapping.", status: "CRITICAL" },
+  { id: "n6", code: "DRV·PATH", label: "Driver Path", spec: "RING-0 MANUAL MAP", metric: 33, unit: "%", note: "Test-signing or signed loader required.", status: "CRITICAL" },
 ];
+
+const statusTone = (s: DiagNode["status"]) =>
+  s === "STABLE" ? "text-emerald-500" : s === "MARGINAL" ? "text-yellow-500" : "text-red-500";
+
+const statusDot = (s: DiagNode["status"]) =>
+  s === "STABLE" ? "bg-emerald-500" : s === "MARGINAL" ? "bg-yellow-500" : "bg-red-500";
 
 // --- COMPONENTS ---
 
@@ -189,7 +155,7 @@ const SectionHeader = ({ title, icon }: { title: string, icon: ReactNode }) => (
 const ToggleRow = ({ label, defaultActive = false, addToast, onToggle }: { label: string, defaultActive?: boolean, addToast: (m: string) => void, onToggle?: (val: boolean) => void }) => {
   const [isActive, setIsActive] = useState(defaultActive);
   return (
-    <div 
+    <div
       className="flex items-center justify-between bg-panel/80 border border-border/50 rounded-lg p-3 mb-2 cursor-pointer hover:bg-white/5 transition-colors"
       onMouseEnter={() => playSound('hover')}
       onClick={() => {
@@ -212,7 +178,7 @@ const SliderRow = ({ label, initialValue, min = 0, max = 100, unit = "", addToas
   const percentage = ((val - min) / (max - min)) * 100;
 
   return (
-    <div 
+    <div
       className="bg-panel/80 border border-border/50 rounded-lg p-3 mb-2 flex flex-col gap-3"
       onMouseEnter={() => playSound('hover')}
     >
@@ -222,8 +188,8 @@ const SliderRow = ({ label, initialValue, min = 0, max = 100, unit = "", addToas
       </div>
       <div className="relative w-full h-1.5 bg-zinc-800 rounded-full flex items-center">
         <div className="absolute top-0 left-0 h-full bg-zinc-300 rounded-full pointer-events-none" style={{ width: `${percentage}%` }}></div>
-        <input 
-          type="range" min={min} max={max} value={val} 
+        <input
+          type="range" min={min} max={max} value={val}
           onChange={(e) => {
             const newVal = Number(e.target.value);
             setVal(newVal);
@@ -274,11 +240,100 @@ const CyberDust = () => {
   );
 };
 
+// --- REQUIREMENTS SCENE COMPONENTS ---
+
+const SonarSweep = () => (
+  <div className="relative w-full aspect-square">
+    <div className="absolute inset-0 rounded-full border border-white/[0.06]" />
+    <div className="absolute inset-[12%] rounded-full border border-white/[0.05]" />
+    <div className="absolute inset-[26%] rounded-full border border-white/[0.04]" />
+    <div className="absolute inset-[40%] rounded-full border border-white/[0.04]" />
+    <div className="absolute inset-[54%] rounded-full border border-white/[0.03]" />
+    <div className="absolute left-1/2 top-0 bottom-0 w-px bg-white/[0.05]" />
+    <div className="absolute top-1/2 left-0 right-0 h-px bg-white/[0.05]" />
+    <motion.div
+      className="absolute inset-0 rounded-full"
+      style={{
+        background: "conic-gradient(from 0deg, transparent 0deg, transparent 340deg, rgba(255,255,255,0.14) 355deg, rgba(255,255,255,0.35) 360deg)",
+        maskImage: "radial-gradient(circle, transparent 0%, black 20%)",
+        WebkitMaskImage: "radial-gradient(circle, transparent 0%, black 20%)",
+      }}
+      animate={{ rotate: 360 }}
+      transition={{ duration: 5, repeat: Infinity, ease: "linear" }}
+    />
+    {[
+      { x: "30%", y: "35%" },
+      { x: "68%", y: "44%" },
+      { x: "52%", y: "68%" },
+      { x: "40%", y: "24%" },
+    ].map((p, i) => (
+      <motion.div
+        key={i}
+        className="absolute w-1.5 h-1.5 rounded-full bg-white"
+        style={{ left: p.x, top: p.y, boxShadow: "0 0 10px rgba(255,255,255,0.8)" }}
+        animate={{ opacity: [0.15, 1, 0.15] }}
+        transition={{ duration: 2.4, repeat: Infinity, delay: i * 0.6, ease: "easeInOut" }}
+      />
+    ))}
+    <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-white/70 shadow-[0_0_14px_rgba(255,255,255,0.9)]" />
+  </div>
+);
+
+const CipherText = ({ text, delay = 0 }: { text: string, delay?: number }) => {
+  const [display, setDisplay] = useState("");
+  const chars = "ABCDEF0123456789/\\#@$%&*";
+  useEffect(() => {
+    let frame = 0;
+    let raf = 0;
+    const start = () => {
+      raf = requestAnimationFrame(function step() {
+        frame++;
+        setDisplay(
+          text.split("").map((c, i) => {
+            if (c === " ") return " ";
+            if (i < frame - 8) return c;
+            if (i > frame) return " ";
+            return chars[Math.floor(Math.random() * chars.length)];
+          }).join("")
+        );
+        if (frame - 8 < text.length) raf = requestAnimationFrame(step);
+        else setDisplay(text);
+      });
+    };
+    const t = setTimeout(start, delay);
+    return () => { clearTimeout(t); cancelAnimationFrame(raf); };
+  }, [text, delay]);
+
+  return <span className="font-mono">{display}</span>;
+};
+
+const RadarPing = () => {
+  const [ping, setPing] = useState(0);
+  useEffect(() => {
+    const i = setInterval(() => setPing(p => p + 1), 2200);
+    return () => clearInterval(i);
+  }, []);
+  return (
+    <div className="relative w-full h-full">
+      <AnimatePresence mode="popLayout">
+        <motion.div
+          key={ping}
+          initial={{ scale: 0, opacity: 1 }}
+          animate={{ scale: 1, opacity: 0 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 2.2, ease: "easeOut" }}
+          className="absolute inset-0 rounded-full border border-white/40"
+        />
+      </AnimatePresence>
+    </div>
+  );
+};
+
 // --- MAIN COMPONENT ---
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState("Combat");
-  const [isLoading, setIsLoading] = useState(true); 
+  const [isLoading, setIsLoading] = useState(true);
 
   const [menuOpacity, setMenuOpacity] = useState(70);
   const [configs, setConfigs] = useState([{ id: '1', name: 'Default' }, { id: '2', name: 'Legit' }, { id: '3', name: 'Rage' }]);
@@ -303,8 +358,25 @@ export default function Home() {
 
   const [requirementsOpen, setRequirementsOpen] = useState(false);
 
+  // requirements-scoped mouse parallax
+  const rx = useMotionValue(0);
+  const ry = useMotionValue(0);
+  const rxS = useSpring(rx, { stiffness: 150, damping: 22 });
+  const ryS = useSpring(ry, { stiffness: 150, damping: 22 });
+  const reqRotX = useTransform(ryS, [-0.5, 0.5], ["8deg", "-8deg"]);
+  const reqRotY = useTransform(rxS, [-0.5, 0.5], ["-8deg", "8deg"]);
+  const reqParX = useTransform(rxS, [-0.5, 0.5], ["-18px", "18px"]);
+  const reqParY = useTransform(ryS, [-0.5, 0.5], ["-18px", "18px"]);
+
+  const handleReqMouseMove = (e: MouseEvent<HTMLDivElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    rx.set((e.clientX - r.left) / r.width - 0.5);
+    ry.set((e.clientY - r.top) / r.height - 0.5);
+  };
+  const handleReqMouseLeave = () => { rx.set(0); ry.set(0); };
+
   useEffect(() => {
-    const timer = setTimeout(() => { setIsLoading(false); }, 2500); 
+    const timer = setTimeout(() => { setIsLoading(false); }, 2500);
     return () => clearTimeout(timer);
   }, []);
 
@@ -393,9 +465,6 @@ export default function Home() {
     setRequirementsOpen(prev => !prev);
   };
 
-  const statusColor = (s: LedgerRow["status"]) =>
-    s === "PASS" ? "text-emerald-500" : s === "WARN" ? "text-yellow-500" : "text-red-500";
-
   const navItems = [
     { name: "Combat", icon: <Crosshair size={18} /> },
     { name: "Visuals", icon: <Eye size={18} /> },
@@ -404,22 +473,29 @@ export default function Home() {
     { name: "Settings", icon: <Settings size={18} /> },
   ];
 
+  const coords = useMemo(() => Array.from({ length: 8 }).map((_, i) => ({
+    x: (Math.random() * 100).toFixed(2),
+    y: (Math.random() * 100).toFixed(2),
+    z: (Math.random() * 100).toFixed(0),
+    tag: ["AX", "BX", "CX", "DX", "EX", "FX", "GX", "HX"][i],
+  })), []);
+
   return (
-    <main 
-      className="relative w-full h-screen overflow-hidden flex items-center justify-center bg-black" 
+    <main
+      className="relative w-full h-screen overflow-hidden flex items-center justify-center bg-black"
       onMouseMove={handleMouseMove} onMouseLeave={handleMouseLeave}
       style={{ cursor: "url('/cursor.cur'), auto" }}
     >
       {/* --- CINEMATIC PRELOADER --- */}
       <AnimatePresence>
         {isLoading && (
-          <motion.div 
+          <motion.div
             initial={{ opacity: 1 }}
             exit={{ opacity: 0, scale: 1.5, filter: "blur(20px)" }}
             transition={{ duration: 0.8, ease: "easeInOut" }}
             className="fixed inset-0 z-[100] bg-black flex flex-col items-center justify-center"
           >
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 1, ease: "easeOut" }}
@@ -427,7 +503,7 @@ export default function Home() {
             >
               <Image src="/logo-text.png" alt="7purge" width={200} height={50} className="object-contain" />
               <div className="w-64 h-1 bg-zinc-900 rounded-full overflow-hidden">
-                <motion.div 
+                <motion.div
                   initial={{ width: "0%" }}
                   animate={{ width: "100%" }}
                   transition={{ duration: 2, ease: "easeInOut" }}
@@ -445,7 +521,7 @@ export default function Home() {
       <CyberDust />
 
       {/* CHARACTER SLIDES IN FROM LEFT */}
-      <motion.div 
+      <motion.div
         initial={{ x: -100, opacity: 0 }}
         animate={{ x: isLoading ? -100 : 0, opacity: isLoading ? 0 : (productsOpen || requirementsOpen ? 0.15 : 0.8) }}
         transition={{ duration: 1.2, delay: 0.2, ease: "easeOut" }}
@@ -472,7 +548,7 @@ export default function Home() {
       </AnimatePresence>
 
       {/* NAVBAR SPRINGS DOWN */}
-      <motion.nav 
+      <motion.nav
         initial={{ y: -100, opacity: 0 }}
         animate={{ y: isLoading ? -100 : 0, opacity: isLoading ? 0 : 1 }}
         transition={{ type: "spring", stiffness: 100, damping: 20, delay: 0.4 }}
@@ -489,7 +565,7 @@ export default function Home() {
       {/* WRAPPER FOR 3D PANEL ENTRANCE */}
       <motion.div
         initial={{ opacity: 0, y: 100, scale: 0.85, rotateZ: -3 }}
-        animate={{ 
+        animate={{
           opacity: isLoading ? 0 : (productsOpen || requirementsOpen ? 0.05 : 1),
           y: isLoading ? 100 : (productsOpen || requirementsOpen ? 60 : 0),
           scale: isLoading ? 0.85 : (productsOpen || requirementsOpen ? 0.9 : 1),
@@ -500,9 +576,9 @@ export default function Home() {
         style={{ pointerEvents: productsOpen || requirementsOpen ? "none" : "auto" }}
       >
         {/* ACTUAL 3D TILT PANEL */}
-        <motion.div 
+        <motion.div
           drag dragMomentum={false}
-          style={{ 
+          style={{
             rotateX, rotateY, x: translateX, y: translateY, transformStyle: "preserve-3d",
             background: `rgba(20, 20, 22, ${menuOpacity / 100})`, backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)",
             border: "1px solid rgba(255, 255, 255, 0.05)", boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.8)"
@@ -525,7 +601,7 @@ export default function Home() {
 
                 <div className="px-3 flex flex-col gap-1">
                   {navItems.map((item) => (
-                    <button 
+                    <button
                       key={item.name} onMouseEnter={() => playSound('hover')}
                       onClick={() => { playSound('tab'); setActiveTab(item.name); }}
                       className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all font-medium text-sm focus:outline-none ${activeTab === item.name ? 'bg-white/10 text-white' : 'text-zinc-400 hover:text-white hover:bg-white/5'}`}
@@ -669,194 +745,317 @@ export default function Home() {
         </motion.div>
       </motion.div>
 
-      {/* --- REQUIREMENTS : VOID LEDGER --- */}
+      {/* --- REQUIREMENTS : DIAGNOSTIC CHAMBER --- */}
       <AnimatePresence>
         {requirementsOpen && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.35 }}
+            transition={{ duration: 0.4 }}
+            onMouseMove={handleReqMouseMove}
+            onMouseLeave={handleReqMouseLeave}
             className="fixed inset-0 z-[250] bg-black overflow-hidden"
           >
-            {/* base void gradient */}
-            <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(ellipse at 50% 0%, #0a0a0a 0%, #000 60%)" }} />
+            {/* base void */}
+            <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(ellipse at 50% 40%, #0b0b0c 0%, #000 65%)" }} />
 
-            {/* faint engineering grid */}
+            {/* perspective wirefloor */}
             <div
-              className="absolute inset-0 pointer-events-none opacity-[0.05]"
+              className="absolute inset-x-0 bottom-0 h-[55%] pointer-events-none opacity-[0.10]"
               style={{
                 backgroundImage:
-                  "linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px)",
-                backgroundSize: "80px 80px",
+                  "linear-gradient(rgba(255,255,255,0.6) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.6) 1px, transparent 1px)",
+                backgroundSize: "60px 60px",
+                maskImage: "linear-gradient(to top, black, transparent)",
+                WebkitMaskImage: "linear-gradient(to top, black, transparent)",
+                transform: "perspective(500px) rotateX(60deg)",
+                transformOrigin: "bottom",
               }}
             />
 
+            {/* machined corner brackets */}
+            {[
+              "top-5 left-5 border-t-2 border-l-2",
+              "top-5 right-5 border-t-2 border-r-2",
+              "bottom-5 left-5 border-b-2 border-l-2",
+              "bottom-5 right-5 border-b-2 border-r-2",
+            ].map((cls, i) => (
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, scale: 0.6 }}
+                animate={{ opacity: 0.55, scale: 1 }}
+                transition={{ delay: 0.15 + i * 0.05, duration: 0.4 }}
+                className={`absolute w-12 h-12 border-zinc-600 pointer-events-none ${cls}`}
+              />
+            ))}
+
+            {/* reticle corners faint */}
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[1100px] h-[1100px] pointer-events-none opacity-20">
+              <div className="absolute top-0 left-1/2 w-px h-8 bg-white/40" />
+              <div className="absolute bottom-0 left-1/2 w-px h-8 bg-white/40" />
+              <div className="absolute top-1/2 left-0 h-px w-8 bg-white/40" />
+              <div className="absolute top-1/2 right-0 h-px w-8 bg-white/40" />
+            </div>
+
             {/* scan sweep */}
             <motion.div
-              className="absolute inset-x-0 h-[35vh] pointer-events-none z-10"
-              style={{ background: "linear-gradient(to bottom, transparent, rgba(255,255,255,0.025), transparent)" }}
-              initial={{ y: "-40vh" }}
-              animate={{ y: "140vh" }}
-              transition={{ duration: 7, repeat: Infinity, ease: "linear" }}
+              className="absolute inset-x-0 h-[25vh] pointer-events-none z-[15]"
+              style={{ background: "linear-gradient(to bottom, transparent, rgba(255,255,255,0.035), transparent)" }}
+              initial={{ y: "-30vh" }}
+              animate={{ y: "130vh" }}
+              transition={{ duration: 5.5, repeat: Infinity, ease: "linear" }}
             />
 
-            {/* redacted glitch blocks */}
-            <motion.div
-              initial={{ opacity: 0 }} animate={{ opacity: 0.6 }}
-              transition={{ delay: 0.6, duration: 0.4 }}
-              className="absolute pointer-events-none bg-black"
-              style={{ top: "18%", left: "8%", width: "160px", height: "10px", boxShadow: "0 0 0 1px rgba(255,255,255,0.03)" }}
-            />
-            <motion.div
-              initial={{ opacity: 0 }} animate={{ opacity: 0.6 }}
-              transition={{ delay: 0.8, duration: 0.4 }}
-              className="absolute pointer-events-none bg-black"
-              style={{ bottom: "22%", right: "12%", width: "220px", height: "10px", boxShadow: "0 0 0 1px rgba(255,255,255,0.03)" }}
-            />
-
-            {/* vertical spine */}
-            <motion.div
-              initial={{ scaleY: 0 }}
-              animate={{ scaleY: 1 }}
-              transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
-              className="absolute left-[calc(50%-360px)] top-0 bottom-0 w-px bg-zinc-900 origin-top hidden xl:block"
-            />
+            {/* ticker rail */}
+            <div className="absolute top-16 left-0 right-0 h-6 border-y border-white/[0.04] overflow-hidden pointer-events-none z-[14] bg-black/40 backdrop-blur-sm">
+              <motion.div
+                className="flex gap-10 whitespace-nowrap text-[9px] font-mono tracking-[0.35em] uppercase text-zinc-600 py-1"
+                animate={{ x: ["0%", "-50%"] }}
+                transition={{ duration: 28, repeat: Infinity, ease: "linear" }}
+              >
+                {Array.from({ length: 2 }).map((_, k) => (
+                  <span key={k} className="flex gap-10">
+                    <span>sys.7purge // diag.chamber</span>
+                    <span className="text-zinc-800">•</span>
+                    <span>ring0.verify() → pending</span>
+                    <span className="text-zinc-800">•</span>
+                    <span>secure_boot: must=disabled</span>
+                    <span className="text-zinc-800">•</span>
+                    <span>tpm2.0: must=disabled</span>
+                    <span className="text-zinc-800">•</span>
+                    <span>hvci: must=disabled</span>
+                    <span className="text-zinc-800">•</span>
+                    <span>kernel_ac: none active</span>
+                    <span className="text-zinc-800">•</span>
+                    <span>loader.attach → conditional</span>
+                    <span className="text-zinc-800">•</span>
+                  </span>
+                ))}
+              </motion.div>
+            </div>
 
             <button
               onClick={() => { playSound('toggle'); setRequirementsOpen(false); }}
               onMouseEnter={() => playSound('hover')}
-              className="absolute top-7 right-8 z-40 text-zinc-700 hover:text-white transition-colors"
+              className="absolute top-[5.5rem] right-8 z-40 text-zinc-500 hover:text-white transition-colors"
             >
               <X size={22} />
             </button>
 
-            <div className="relative z-20 w-full h-full overflow-y-auto">
-              <div className="max-w-[760px] mx-auto px-8 pt-24 pb-32">
+            {/* parallax scene */}
+            <motion.div
+              style={{ rotateX: reqRotX, rotateY: reqRotY, x: reqParX, y: reqParY, transformStyle: "preserve-3d", transformPerspective: 1200 }}
+              className="relative z-20 w-full h-full overflow-y-auto"
+            >
+              <div className="max-w-[1200px] mx-auto px-10 pt-32 pb-28 grid grid-cols-12 gap-8">
 
-                {/* Boot header */}
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ duration: 0.5 }}
-                  className="mb-14"
-                >
-                  <div className="flex items-center gap-3 text-[10px] font-mono tracking-[0.45em] text-zinc-700 uppercase mb-6">
-                    <motion.span
-                      animate={{ opacity: [1, 0.2, 1] }}
-                      transition={{ duration: 1.4, repeat: Infinity }}
-                      className="w-1.5 h-1.5 bg-zinc-600"
-                    />
-                    System boot · init manifest
-                  </div>
-
-                  <div className="font-mono text-[11px] leading-[1.9] tracking-wide text-zinc-600">
-                    <motion.p initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 }}>
-                      <span className="text-zinc-800">$</span> verify_target --profile=7purge
-                    </motion.p>
-                    <motion.p initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.35 }}>
-                      <span className="text-zinc-800">$</span> load_ledger requirements.bin
-                    </motion.p>
-                    <motion.p initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.5 }}>
-                      <span className="text-zinc-800">$</span> scan --silent --depth=all
-                    </motion.p>
-                  </div>
+                {/* LEFT COLUMN — headline + cipher */}
+                <div className="col-span-12 lg:col-span-7 flex flex-col">
+                  <motion.div
+                    initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 }}
+                    className="flex items-center gap-3 mb-4"
+                  >
+                    <div className="w-2 h-2 bg-white shadow-[0_0_14px_rgba(255,255,255,0.9)]" />
+                    <span className="text-[10px] font-mono tracking-[0.4em] text-zinc-500 uppercase">
+                      diagnostic · live
+                    </span>
+                    <span className="text-[10px] font-mono tracking-[0.3em] text-zinc-800 uppercase ml-auto">
+                      <CipherText text="SECTOR-07" delay={400} />
+                    </span>
+                  </motion.div>
 
                   <motion.h1
-                    initial={{ opacity: 0, y: 16, filter: "blur(6px)" }}
+                    initial={{ opacity: 0, y: 30, filter: "blur(8px)" }}
                     animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                    transition={{ delay: 0.7, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-                    className="mt-10 font-brand font-black text-[clamp(3rem,8vw,6rem)] leading-[0.85] tracking-tighter uppercase text-zinc-100"
+                    transition={{ duration: 0.9, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                    className="font-brand font-black text-[clamp(3rem,7.5vw,6.5rem)] leading-[0.82] tracking-tighter uppercase text-white"
                   >
-                    The<br />
-                    <span className="text-transparent [-webkit-text-stroke:1px_#3f3f46]">Threshold</span>
+                    Chamber
+                    <br />
+                    <span className="text-transparent [-webkit-text-stroke:1px_#52525b]">Rules</span>
                   </motion.h1>
 
+                  <motion.div
+                    initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: 0.8, duration: 0.8 }}
+                    className="h-px w-full bg-gradient-to-r from-white/40 via-zinc-800 to-transparent origin-left mt-8"
+                  />
+
                   <motion.p
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 1 }}
-                    className="mt-6 text-[10px] font-mono tracking-[0.3em] uppercase text-zinc-600 max-w-sm leading-relaxed"
+                    initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.95 }}
+                    className="mt-6 text-[11px] font-mono text-zinc-500 leading-relaxed tracking-wider uppercase max-w-lg"
                   >
-                    Seven gates. Miss one, the loader never attaches. No support for failure.
+                    Six gates verified before the loader attaches. Any gate that reads critical aborts the sequence. There is no bypass, only preparation.
                   </motion.p>
-                </motion.div>
 
-                {/* Ledger rows */}
-                <div className="border-t border-zinc-900">
-                  {LEDGER.map((row, i) => (
-                    <motion.div
-                      key={row.code}
-                      initial={{ opacity: 0, x: -16 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: 1.15 + i * 0.08, duration: 0.45, ease: "easeOut" }}
-                      onMouseEnter={() => playSound('hover')}
-                      className="group grid grid-cols-[72px_1fr_auto] gap-5 items-start border-b border-zinc-900/80 py-5 hover:bg-white/[0.015] transition-colors"
-                    >
-                      <span className="font-mono text-[10px] tracking-widest text-zinc-700 group-hover:text-zinc-400 transition-colors pt-1">
-                        {row.code}
-                      </span>
-
-                      <div className="flex flex-col gap-1">
-                        <span className="text-[10px] font-mono tracking-[0.35em] uppercase text-zinc-500 group-hover:text-zinc-300 transition-colors">
-                          {row.label}
-                        </span>
-                        <span className="font-mono text-sm text-zinc-200 group-hover:text-white transition-colors">
-                          {row.spec}
-                        </span>
-                        <span className="text-[10px] font-mono leading-relaxed tracking-wide text-zinc-700 group-hover:text-zinc-500 transition-colors max-w-[420px]">
-                          {row.note}
-                        </span>
+                  {/* coords grid */}
+                  <motion.div
+                    initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.1 }}
+                    className="mt-10 grid grid-cols-2 gap-x-10 gap-y-2 font-mono text-[10px] tracking-[0.2em] text-zinc-700 uppercase"
+                  >
+                    {coords.map((c, i) => (
+                      <div key={i} className="flex justify-between border-b border-white/[0.03] pb-1">
+                        <span>{c.tag}.coord</span>
+                        <span className="text-zinc-500">{c.x}.{c.y}.{c.z}</span>
                       </div>
-
-                      <span className={`font-mono text-[10px] tracking-[0.3em] pt-1 ${statusColor(row.status)}`}>
-                        [{row.status}]
-                      </span>
-                    </motion.div>
-                  ))}
+                    ))}
+                  </motion.div>
                 </div>
 
-                {/* Footer warnings */}
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 1.9 }}
-                  className="mt-14 grid grid-cols-[72px_1fr] gap-5"
-                >
-                  <span className="font-mono text-[10px] tracking-widest text-zinc-800">ERR</span>
-                  <div className="flex flex-col gap-2.5">
-                    {[
-                      "Secure Boot / TPM 2.0 / HVCI / Memory Integrity must be disabled before driver load.",
-                      "Third-party AV and kernel anti-cheat services must not run during install.",
-                      "VBS, Windows Sandbox and Virtualization-Based Security break manual mapping.",
-                    ].map((t, idx) => (
-                      <motion.p
-                        key={idx}
-                        initial={{ opacity: 0, x: -8 }}
+                {/* RIGHT COLUMN — sonar + radar */}
+                <div className="col-span-12 lg:col-span-5 relative flex items-center justify-center">
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: 0.5, duration: 1, ease: [0.22, 1, 0.36, 1] }}
+                    className="relative w-[320px] h-[320px]"
+                    style={{ transform: "translateZ(40px)" }}
+                  >
+                    <SonarSweep />
+                    <div className="absolute inset-0 pointer-events-none">
+                      <RadarPing />
+                    </div>
+                    <div className="absolute -bottom-6 left-0 right-0 flex justify-between text-[9px] font-mono tracking-[0.3em] text-zinc-700 uppercase">
+                      <span>range 500</span>
+                      <span className="text-white/70">
+                        <motion.span animate={{ opacity: [1, 0.2, 1] }} transition={{ duration: 1.4, repeat: Infinity }}>
+                          ● LIVE
+                        </motion.span>
+                      </span>
+                    </div>
+                  </motion.div>
+                </div>
+
+                {/* NODE LEDGER — full width, staggered */}
+                <div className="col-span-12 mt-16">
+                  <motion.div
+                    initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.05 }}
+                    className="flex items-center justify-between mb-3"
+                  >
+                    <span className="text-[10px] font-mono tracking-[0.4em] text-zinc-600 uppercase">hardware matrix</span>
+                    <span className="text-[10px] font-mono tracking-[0.3em] text-zinc-800 uppercase">[status · metric · note]</span>
+                  </motion.div>
+
+                  <div className="border-t border-white/[0.06]">
+                    {DIAG_NODES.map((n, i) => (
+                      <motion.div
+                        key={n.id}
+                        initial={{ opacity: 0, x: -20 }}
                         animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: 2 + idx * 0.1 }}
-                        className="text-[10px] font-mono text-zinc-600 leading-relaxed tracking-wide uppercase"
+                        transition={{ delay: 1.15 + i * 0.1, duration: 0.5, ease: "easeOut" }}
+                        onMouseEnter={() => playSound('hover')}
+                        className="group relative grid grid-cols-[110px_1fr_160px_90px] gap-6 items-center border-b border-white/[0.05] py-4 hover:bg-white/[0.02] transition-colors"
                       >
-                        <span className="text-zinc-800 mr-2">›</span>{t}
-                      </motion.p>
+                        <span className="font-mono text-[10px] tracking-[0.3em] text-zinc-600 uppercase group-hover:text-zinc-300 transition-colors">
+                          {n.code}
+                        </span>
+
+                        <div className="flex flex-col gap-0.5">
+                          <span className="font-mono text-sm text-zinc-200 group-hover:text-white transition-colors">
+                            {n.spec}
+                          </span>
+                          <span className="text-[10px] font-mono text-zinc-700 group-hover:text-zinc-500 tracking-wide transition-colors">
+                            {n.note}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center gap-3">
+                          <div className="relative flex-1 h-[3px] bg-zinc-900 overflow-hidden">
+                            <motion.div
+                              initial={{ width: 0 }}
+                              animate={{ width: `${n.metric}%` }}
+                              transition={{ delay: 1.3 + i * 0.1, duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+                              className={`absolute left-0 top-0 bottom-0 ${statusDot(n.status)} opacity-70`}
+                            />
+                          </div>
+                          <span className="font-mono text-[10px] text-zinc-600 w-10 text-right">
+                            {n.metric}{n.unit}
+                          </span>
+                        </div>
+
+                        <div className={`flex items-center gap-2 justify-end font-mono text-[10px] tracking-[0.25em] ${statusTone(n.status)}`}>
+                          <motion.span
+                            animate={{ opacity: [1, 0.3, 1] }}
+                            transition={{ duration: 1.8, repeat: Infinity, delay: i * 0.2 }}
+                            className={`w-1.5 h-1.5 rounded-full ${statusDot(n.status)}`}
+                          />
+                          {n.status}
+                        </div>
+                      </motion.div>
                     ))}
                   </div>
-                </motion.div>
+                </div>
 
-                {/* End marker */}
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 2.4 }}
-                  className="mt-20 flex items-center gap-4"
-                >
-                  <div className="h-px flex-1 bg-gradient-to-r from-zinc-900 via-zinc-900/40 to-transparent" />
-                  <span className="font-mono text-[9px] tracking-[0.6em] uppercase text-zinc-800">
-                    // end of ledger
-                  </span>
-                </motion.div>
+                {/* HEX LATTICE HEATMAP */}
+                <div className="col-span-12 lg:col-span-7 mt-16">
+                  <motion.div
+                    initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.9 }}
+                    className="flex items-center justify-between mb-3"
+                  >
+                    <span className="text-[10px] font-mono tracking-[0.4em] text-zinc-600 uppercase">lattice scan</span>
+                    <span className="text-[10px] font-mono tracking-[0.3em] text-zinc-800 uppercase">64 cells · auto</span>
+                  </motion.div>
+                  <div className="grid grid-cols-16 gap-[3px]">
+                    {Array.from({ length: 64 }).map((_, i) => {
+                      const strong = i % 7 === 0 || i % 11 === 0;
+                      const mid = i % 5 === 0;
+                      return (
+                        <motion.div
+                          key={i}
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: [0.06, strong ? 0.9 : mid ? 0.45 : 0.14, 0.06] }}
+                          transition={{ duration: 3 + (i % 5), repeat: Infinity, delay: (i % 8) * 0.15, ease: "easeInOut" }}
+                          className={`aspect-square ${strong ? "bg-white" : mid ? "bg-zinc-400" : "bg-zinc-700"}`}
+                        />
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* ERROR / ABORT BLOCK */}
+                <div className="col-span-12 lg:col-span-5 mt-16">
+                  <motion.div
+                    initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2.05 }}
+                    className="flex items-center justify-between mb-3"
+                  >
+                    <span className="text-[10px] font-mono tracking-[0.4em] text-red-500/80 uppercase">abort conditions</span>
+                  </motion.div>
+                  <div className="relative border border-red-900/40 bg-red-950/[0.06] p-5">
+                    <div className="absolute top-0 left-0 w-full h-[2px] bg-red-600/60" />
+                    <ul className="space-y-3 text-[10px] font-mono leading-relaxed tracking-wider text-zinc-500 uppercase">
+                      {[
+                        "secure boot / tpm 2.0 / hvci enabled",
+                        "third-party av running during install",
+                        "vbs or windows sandbox active",
+                        "kernel anti-cheat service present",
+                      ].map((t, idx) => (
+                        <motion.li
+                          key={idx}
+                          initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }}
+                          transition={{ delay: 2.15 + idx * 0.08 }}
+                          className="flex gap-3"
+                        >
+                          <span className="text-red-600/80">▸</span>
+                          <span>{t}</span>
+                        </motion.li>
+                      ))}
+                    </ul>
+                    <motion.div
+                      animate={{ opacity: [0.4, 1, 0.4] }} transition={{ duration: 2, repeat: Infinity }}
+                      className="mt-5 pt-3 border-t border-red-900/30 flex items-center justify-between font-mono text-[9px] tracking-[0.3em] uppercase text-red-500/80"
+                    >
+                      <span>sequence_lock=armed</span>
+                      <span>[CRITICAL]</span>
+                    </motion.div>
+                  </div>
+                </div>
+
+                {/* footer marker */}
+                <div className="col-span-12 mt-16 flex items-center gap-4">
+                  <motion.div initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: 2.4, duration: 1 }} className="h-px flex-1 bg-gradient-to-r from-zinc-800 via-zinc-900 to-transparent origin-left" />
+                  <span className="font-mono text-[9px] tracking-[0.6em] uppercase text-zinc-800">// chamber sealed</span>
+                </div>
               </div>
-            </div>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -926,7 +1125,7 @@ export default function Home() {
               </button>
 
               <div className="relative z-10 flex flex-col gap-1">
-                <motion.span 
+                <motion.span
                   initial={{ opacity: 0, x: -10 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.3 }}
@@ -934,7 +1133,7 @@ export default function Home() {
                 >
                   {selectedProduct.tag}
                 </motion.span>
-                <motion.h2 
+                <motion.h2
                   initial={{ opacity: 0, y: 10, filter: "blur(4px)" }}
                   animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                   transition={{ delay: 0.35, duration: 0.5 }}
@@ -942,7 +1141,7 @@ export default function Home() {
                 >
                   {selectedProduct.name}
                 </motion.h2>
-                <motion.p 
+                <motion.p
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ delay: 0.45 }}
@@ -952,11 +1151,11 @@ export default function Home() {
                 </motion.p>
               </div>
 
-              <motion.div 
+              <motion.div
                 initial={{ scaleX: 0 }}
                 animate={{ scaleX: 1 }}
                 transition={{ delay: 0.5, duration: 0.6, ease: "circOut" }}
-                className="h-px w-full bg-gradient-to-r from-zinc-800 to-transparent my-8 origin-left" 
+                className="h-px w-full bg-gradient-to-r from-zinc-800 to-transparent my-8 origin-left"
               />
 
               <div className="relative z-10 flex flex-col gap-1">
@@ -978,14 +1177,14 @@ export default function Home() {
                 ))}
               </div>
 
-              <motion.div 
+              <motion.div
                 initial={{ scaleX: 0 }}
                 animate={{ scaleX: 1 }}
                 transition={{ delay: 0.7, duration: 0.6, ease: "circOut" }}
-                className="h-px w-full bg-zinc-900 my-8 origin-left" 
+                className="h-px w-full bg-zinc-900 my-8 origin-left"
               />
 
-              <motion.p 
+              <motion.p
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.8 }}
