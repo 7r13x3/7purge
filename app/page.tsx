@@ -121,21 +121,19 @@ const PRODUCTS: Product[] = [
 interface DiagNode {
   id: string;
   code: string;
-  label: string;
   spec: string;
   metric: number;
   unit: string;
-  note: string;
   status: "STABLE" | "MARGINAL" | "CRITICAL";
 }
 
 const DIAG_NODES: DiagNode[] = [
-  { id: "n1", code: "CPU·VEC", label: "Processor", spec: "i5-8400 / Ryzen 5 2600", metric: 92, unit: "%", note: "AVX2 required. SMT recommended.", status: "STABLE" },
-  { id: "n2", code: "MEM·CEIL", label: "Memory", spec: "8 GB DDR4 MIN", metric: 78, unit: "%", note: "Capacity ceiling only. Timings ignored.", status: "STABLE" },
-  { id: "n3", code: "GPU·BUS", label: "Graphics", spec: "GTX 1060 / RX 580", metric: 86, unit: "%", note: "DX11+. 1 GB VRAM headroom needed.", status: "STABLE" },
-  { id: "n4", code: "KRN·ENV", label: "Kernel Env", spec: "WIN 10 / 11 x64", metric: 61, unit: "%", note: "Secure Boot + TPM 2.0 + HVCI OFF.", status: "MARGINAL" },
-  { id: "n5", code: "HYP·VBS", label: "Hypervisor", spec: "HYPER-V / VBS OFF", metric: 44, unit: "%", note: "VBS + Sandbox break manual mapping.", status: "CRITICAL" },
-  { id: "n6", code: "DRV·PATH", label: "Driver Path", spec: "RING-0 MANUAL MAP", metric: 33, unit: "%", note: "Test-signing or signed loader required.", status: "CRITICAL" },
+  { id: "n1", code: "CPU Vector", spec: "i5-8400 / Ryzen 5 2600", metric: 92, unit: "%", status: "STABLE" },
+  { id: "n2", code: "Memory", spec: "8 GB DDR4 Minimum", metric: 78, unit: "%", status: "STABLE" },
+  { id: "n3", code: "Graphics", spec: "GTX 1060 / RX 580", metric: 86, unit: "%", status: "STABLE" },
+  { id: "n4", code: "Environment", spec: "Windows 10 / 11 (64-bit)", metric: 61, unit: "%", status: "MARGINAL" },
+  { id: "n5", code: "Hypervisor", spec: "HYPER-V / VBS DISABLED", metric: 44, unit: "%", status: "CRITICAL" },
+  { id: "n6", code: "Driver Path", spec: "RING-0 MANUAL MAP", metric: 33, unit: "%", status: "CRITICAL" },
 ];
 
 const statusTone = (s: DiagNode["status"]) =>
@@ -240,34 +238,6 @@ const CyberDust = () => {
   );
 };
 
-const CipherText = ({ text, delay = 0 }: { text: string, delay?: number }) => {
-  const [display, setDisplay] = useState("");
-  const chars = "ABCDEF0123456789/\\#@$%&*";
-  useEffect(() => {
-    let frame = 0;
-    let raf = 0;
-    const start = () => {
-      raf = requestAnimationFrame(function step() {
-        frame++;
-        setDisplay(
-          text.split("").map((c, i) => {
-            if (c === " ") return " ";
-            if (i < frame - 8) return c;
-            if (i > frame) return " ";
-            return chars[Math.floor(Math.random() * chars.length)];
-          }).join("")
-        );
-        if (frame - 8 < text.length) raf = requestAnimationFrame(step);
-        else setDisplay(text);
-      });
-    };
-    const t = setTimeout(start, delay);
-    return () => { clearTimeout(t); cancelAnimationFrame(raf); };
-  }, [text, delay]);
-
-  return <span className="font-mono">{display}</span>;
-};
-
 // --- MAIN COMPONENT ---
 
 export default function Home() {
@@ -297,15 +267,13 @@ export default function Home() {
 
   const [requirementsOpen, setRequirementsOpen] = useState(false);
 
-  // requirements-scoped mouse parallax
+  // Smooth parallax for Requirements
   const rx = useMotionValue(0);
   const ry = useMotionValue(0);
-  const rxS = useSpring(rx, { stiffness: 150, damping: 22 });
-  const ryS = useSpring(ry, { stiffness: 150, damping: 22 });
-  const reqRotX = useTransform(ryS, [-0.5, 0.5], ["2deg", "-2deg"]);
-  const reqRotY = useTransform(rxS, [-0.5, 0.5], ["-2deg", "2deg"]);
-  const reqParX = useTransform(rxS, [-0.5, 0.5], ["-20px", "20px"]);
-  const reqParY = useTransform(ryS, [-0.5, 0.5], ["-20px", "20px"]);
+  const rxS = useSpring(rx, { stiffness: 100, damping: 25 });
+  const ryS = useSpring(ry, { stiffness: 100, damping: 25 });
+  const reqParX = useTransform(rxS, [-0.5, 0.5], ["-15px", "15px"]);
+  const reqParY = useTransform(ryS, [-0.5, 0.5], ["-15px", "15px"]);
 
   const handleReqMouseMove = (e: MouseEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -411,13 +379,6 @@ export default function Home() {
     { name: "Configs", icon: <Database size={18} /> },
     { name: "Settings", icon: <Settings size={18} /> },
   ];
-
-  const coords = useMemo(() => Array.from({ length: 8 }).map((_, i) => ({
-    x: (Math.random() * 100).toFixed(2),
-    y: (Math.random() * 100).toFixed(2),
-    z: (Math.random() * 100).toFixed(0),
-    tag: ["AX", "BX", "CX", "DX", "EX", "FX", "GX", "HX"][i],
-  })), []);
 
   return (
     <main
@@ -684,7 +645,7 @@ export default function Home() {
         </motion.div>
       </motion.div>
 
-      {/* --- REQUIREMENTS : FULL BLACK VOID --- */}
+      {/* --- REQUIREMENTS : MINIMALIST VOID --- */}
       <AnimatePresence>
         {requirementsOpen && (
           <motion.div
@@ -696,184 +657,100 @@ export default function Home() {
             onMouseLeave={handleReqMouseLeave}
             className="fixed inset-0 z-[250] bg-black overflow-hidden isolate"
           >
-            {/* THE ENTITY — Massive Background */}
+            {/* THE ENTITY — Elegantly scaled on the right */}
             <motion.div
-              style={{ rotateX: reqRotX, rotateY: reqRotY, x: reqParX, y: reqParY, transformStyle: "preserve-3d", transformPerspective: 1200 }}
-              className="absolute inset-0 z-0 pointer-events-none"
+              style={{ x: reqParX, y: reqParY }}
+              className="absolute right-0 bottom-0 w-[50vw] h-[85vh] z-0 pointer-events-none flex justify-end items-end"
             >
               <motion.div
-                initial={{ opacity: 0, scale: 1.05 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 1.05 }}
-                transition={{ duration: 1.5, ease: [0.22, 1, 0.36, 1] }}
-                className="absolute right-0 top-0 bottom-0 w-[65%] mix-blend-lighten"
+                initial={{ opacity: 0, x: 50 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: 50 }}
+                transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
+                className="relative w-full h-full mix-blend-lighten"
                 style={{
-                  maskImage: "linear-gradient(to left, black 40%, transparent 100%)",
-                  WebkitMaskImage: "linear-gradient(to left, black 40%, transparent 100%)",
+                  maskImage: "linear-gradient(to left, black 50%, transparent 100%), linear-gradient(to top, black 80%, transparent 100%)",
+                  WebkitMaskImage: "linear-gradient(to left, black 50%, transparent 100%), linear-gradient(to top, black 80%, transparent 100%)",
+                  maskComposite: "intersect",
+                  WebkitMaskComposite: "source-in"
                 }}
               >
                 <Image
                   src="/req-entity.png"
                   alt="Entity"
                   fill
-                  className="object-cover object-right"
+                  className="object-contain object-right-bottom opacity-80"
                   priority
                 />
               </motion.div>
             </motion.div>
 
-            {/* top ticker */}
-            <div className="absolute top-0 left-0 right-0 h-10 border-b border-white/[0.04] overflow-hidden pointer-events-none z-20 bg-black">
-              <motion.div
-                className="flex gap-10 whitespace-nowrap text-[9px] font-mono tracking-[0.35em] uppercase text-zinc-600 py-3"
-                animate={{ x: ["0%", "-50%"] }}
-                transition={{ duration: 28, repeat: Infinity, ease: "linear" }}
-              >
-                {Array.from({ length: 2 }).map((_, k) => (
-                  <span key={k} className="flex gap-10">
-                    <span>sys.7purge // diag.chamber</span>
-                    <span className="text-zinc-800">•</span>
-                    <span>ring0.verify() → pending</span>
-                    <span className="text-zinc-800">•</span>
-                    <span>secure_boot: must=disabled</span>
-                    <span className="text-zinc-800">•</span>
-                    <span>tpm2.0: must=disabled</span>
-                    <span className="text-zinc-800">•</span>
-                    <span>hvci: must=disabled</span>
-                    <span className="text-zinc-800">•</span>
-                    <span>kernel_ac: none active</span>
-                    <span className="text-zinc-800">•</span>
-                    <span>loader.attach → conditional</span>
-                    <span className="text-zinc-800">•</span>
-                  </span>
-                ))}
-              </motion.div>
-            </div>
-
+            {/* Close button */}
             <button
               onClick={() => { playSound('toggle'); setRequirementsOpen(false); }}
               onMouseEnter={() => playSound('hover')}
-              className="absolute top-4 right-6 z-40 text-zinc-500 hover:text-white transition-colors"
+              className="absolute top-8 right-10 z-40 text-zinc-500 hover:text-white transition-colors"
             >
-              <X size={20} />
+              <X size={24} />
             </button>
 
-            {/* MAIN CONTENT — Hard Left Aligned */}
+            {/* MAIN CONTENT — Clean Left Column */}
             <motion.div
-              style={{ rotateX: reqRotX, rotateY: reqRotY, x: reqParX, y: reqParY, transformStyle: "preserve-3d", transformPerspective: 1200 }}
-              className="relative z-30 w-full h-full overflow-y-auto pointer-events-none"
+              style={{ x: reqParX, y: reqParY }}
+              className="relative z-30 w-full h-full flex items-center pointer-events-none"
             >
-              <div className="w-full h-full flex flex-col justify-center pl-12 md:pl-24 pr-6 pointer-events-auto max-w-[50%]">
+              <div className="w-full max-w-[50%] pl-12 md:pl-24 pointer-events-auto">
                 
                 <motion.div
-                  initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.8, delay: 0.2 }}
-                  className="mb-12"
+                  initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 }}
                 >
-                  <div className="flex items-center gap-3 mb-4">
-                    <div className="w-2 h-2 bg-white shadow-[0_0_14px_rgba(255,255,255,0.9)]" />
-                    <span className="text-[10px] font-mono tracking-[0.4em] text-zinc-500 uppercase">
-                      diagnostic · live
-                    </span>
-                  </div>
-
-                  <h1 className="font-brand font-black text-[clamp(3rem,6vw,6.5rem)] leading-[0.82] tracking-tighter uppercase text-white">
-                    Chamber<br />
-                    <span className="text-transparent [-webkit-text-stroke:1px_#3f3f46]">Rules</span>
+                  <h2 className="text-xs font-mono tracking-[0.3em] text-zinc-500 uppercase mb-2">
+                    System Requirements
+                  </h2>
+                  <h1 className="font-brand font-black text-5xl md:text-6xl tracking-tighter uppercase text-white mb-10">
+                    Minimum<br />
+                    <span className="text-zinc-600">Specs</span>
                   </h1>
-                  
-                  <p className="mt-6 text-[11px] font-mono text-zinc-500 leading-relaxed tracking-wider uppercase max-w-sm">
-                    Six gates verified before the loader attaches. Any gate that reads critical aborts the sequence. There is no bypass.
+                </motion.div>
+
+                {/* Matrix List */}
+                <div className="flex flex-col border-t border-white/10">
+                  {DIAG_NODES.map((n, i) => (
+                    <motion.div
+                      key={n.id}
+                      initial={{ opacity: 0, x: -15 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 0.4 + i * 0.1, duration: 0.4 }}
+                      onMouseEnter={() => playSound('hover')}
+                      className="group grid grid-cols-[120px_1fr_80px] md:grid-cols-[140px_1fr_100px] gap-4 items-center border-b border-white/[0.05] py-4 hover:bg-white/[0.02] transition-colors cursor-default"
+                    >
+                      <span className="font-mono text-[10px] tracking-[0.2em] text-zinc-500 uppercase group-hover:text-zinc-300 transition-colors">
+                        {n.code}
+                      </span>
+
+                      <span className="font-mono text-sm text-zinc-200 group-hover:text-white transition-colors">
+                        {n.spec}
+                      </span>
+
+                      <div className={`flex items-center gap-2 justify-end font-mono text-[10px] tracking-[0.2em] ${statusTone(n.status)}`}>
+                        <div className={`w-1.5 h-1.5 rounded-full ${statusDot(n.status)}`} />
+                        {n.status}
+                      </div>
+                    </motion.div>
+                  ))}
+                </div>
+
+                {/* Footer Warning */}
+                <motion.div
+                  initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1 }}
+                  className="mt-10 flex gap-3 text-[10px] font-mono text-zinc-500 uppercase tracking-wide leading-relaxed max-w-md"
+                >
+                  <Shield size={16} className="text-red-500/70 shrink-0" />
+                  <p>
+                    Secure Boot, TPM 2.0, and HVCI must be disabled prior to installation. Kernel anti-cheat must not be active.
                   </p>
                 </motion.div>
 
-                {/* Coords raw list */}
-                <motion.div
-                  initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }}
-                  className="grid grid-cols-2 gap-x-8 gap-y-2 font-mono text-[9px] tracking-[0.2em] text-zinc-600 uppercase mb-12 max-w-lg"
-                >
-                  {coords.map((c, i) => (
-                    <div key={i} className="flex justify-between border-b border-white/[0.05] pb-1">
-                      <span>{c.tag}.coord</span>
-                      <span className="text-zinc-400">{c.x}.{c.y}.{c.z}</span>
-                    </div>
-                  ))}
-                </motion.div>
-
-                {/* HARDWARE MATRIX — Raw list, no boxes */}
-                <div className="relative">
-                  <motion.div
-                    initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.8 }}
-                    className="text-[9px] font-mono tracking-[0.4em] text-zinc-500 uppercase mb-4 border-b border-white/10 pb-2"
-                  >
-                    hardware matrix
-                  </motion.div>
-
-                  <div className="flex flex-col">
-                    {DIAG_NODES.map((n, i) => (
-                      <motion.div
-                        key={n.id}
-                        initial={{ opacity: 0, x: -10 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: 0.9 + i * 0.1, duration: 0.4 }}
-                        onMouseEnter={() => playSound('hover')}
-                        className="group grid grid-cols-[80px_1fr_120px_80px] gap-4 items-center border-b border-white/[0.04] py-3 hover:bg-white/[0.02] transition-colors"
-                      >
-                        <span className="font-mono text-[9px] tracking-[0.3em] text-zinc-500 uppercase group-hover:text-zinc-300 transition-colors">
-                          {n.code}
-                        </span>
-
-                        <div className="flex flex-col">
-                          <span className="font-mono text-xs text-zinc-200 group-hover:text-white transition-colors">
-                            {n.spec}
-                          </span>
-                        </div>
-
-                        <div className="flex items-center gap-3">
-                          <div className="relative flex-1 h-[2px] bg-zinc-900 overflow-hidden">
-                            <motion.div
-                              initial={{ width: 0 }}
-                              animate={{ width: `${n.metric}%` }}
-                              transition={{ delay: 1.1 + i * 0.1, duration: 0.8 }}
-                              className={`absolute left-0 top-0 bottom-0 ${statusDot(n.status)} opacity-70`}
-                            />
-                          </div>
-                          <span className="font-mono text-[9px] text-zinc-600 w-6 text-right">
-                            {n.metric}%
-                          </span>
-                        </div>
-
-                        <div className={`flex items-center gap-2 justify-end font-mono text-[9px] tracking-[0.2em] ${statusTone(n.status)}`}>
-                          <div className={`w-1 h-1 rounded-full ${statusDot(n.status)}`} />
-                          {n.status}
-                        </div>
-                      </motion.div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* ABORT CONDITIONS — Raw Text */}
-                <motion.div
-                  initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.6 }}
-                  className="mt-12"
-                >
-                  <div className="text-[9px] font-mono tracking-[0.4em] text-red-500/80 uppercase mb-4 border-b border-red-900/30 pb-2">
-                    abort conditions
-                  </div>
-                  <ul className="space-y-2 text-[9px] font-mono leading-relaxed tracking-wider text-zinc-500 uppercase">
-                    {[
-                      "secure boot / tpm 2.0 / hvci enabled",
-                      "third-party av running during install",
-                      "vbs or windows sandbox active",
-                      "kernel anti-cheat service present",
-                    ].map((t, idx) => (
-                      <li key={idx} className="flex gap-2">
-                        <span className="text-red-600/80">▸</span>
-                        <span>{t}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </motion.div>
-                
               </div>
             </motion.div>
           </motion.div>
