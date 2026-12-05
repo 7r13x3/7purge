@@ -3,8 +3,7 @@
 @tailwind utilities;
 
 body {
-  background-color: #09090b;
-  background-image: radial-gradient(circle at 50% 0%, #1a1a1c 0%, #09090b 70%);
+  background-color: #000000; /* Hard Black */
   color: #e4e4e7;
   overflow: hidden;
   margin: 0;
@@ -23,3 +22,10 @@ body {
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 4px; }
 ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+
+/* --- FORCE MIDDLE FINGER CURSOR EVERYWHERE --- */
+*, *::before, *::after,
+a, button, input, select, textarea, 
+[role="button"], .cursor-pointer, .cursor-default {
+  cursor: url('/cursor.cur'), auto !important;
+}
