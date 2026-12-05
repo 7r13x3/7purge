@@ -23,9 +23,7 @@ body {
 ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 4px; }
 ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
 
-/* --- FORCE MIDDLE FINGER CURSOR EVERYWHERE --- */
-*, *::before, *::after,
-a, button, input, select, textarea, 
-[role="button"], .cursor-pointer, .cursor-default {
+/* --- FORCE CURSOR EVERYWHERE --- */
+html, body, *, *::before, *::after {
   cursor: url('/cursor.cur'), auto !important;
 }
