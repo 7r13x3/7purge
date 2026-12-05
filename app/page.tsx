@@ -237,7 +237,7 @@ export default function Home() {
         {isLoading && (
           <motion.div 
             initial={{ opacity: 1 }}
-            exit={{ opacity: 0, scale: 1.5, filter: "blur(20px)" }}
+            exit={{ opacity: 0, scale: 1.5, filter: "blur(20px)" }} // Zooms in and blurs out
             transition={{ duration: 0.8, ease: "easeInOut" }}
             className="fixed inset-0 z-[100] bg-black flex flex-col items-center justify-center"
           >
@@ -358,6 +358,7 @@ export default function Home() {
                 </div>
               </div>
 
+              {/* COMBAT */}
               {activeTab === "Combat" && (
                 <div className="space-y-4">
                   <section>
@@ -391,6 +392,7 @@ export default function Home() {
                 </div>
               )}
 
+              {/* VISUALS */}
               {activeTab === "Visuals" && (
                 <div className="space-y-4">
                   <section>
@@ -408,12 +410,14 @@ export default function Home() {
                 </div>
               )}
 
+              {/* EXPLOITS */}
               {activeTab === "Exploits" && (
                 <div className="flex items-center justify-center h-[70%] text-muted text-sm font-medium tracking-wide">
                   Exploits settings coming soon.
                 </div>
               )}
 
+              {/* CONFIGS */}
               {activeTab === "Configs" && (
                 <div className="space-y-4">
                   <section>
@@ -440,6 +444,7 @@ export default function Home() {
                 </div>
               )}
 
+              {/* SETTINGS */}
               {activeTab === "Settings" && (
                 <div className="space-y-4">
                   <section>
