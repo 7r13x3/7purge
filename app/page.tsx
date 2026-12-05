@@ -382,7 +382,6 @@ export default function Home() {
     <main
       className="relative w-full h-screen overflow-hidden flex items-center justify-center bg-black"
       onMouseMove={handleMouseMove} onMouseLeave={handleMouseLeave}
-      style={{ cursor: "url('/cursor.cur'), auto" }}
     >
       {/* --- CINEMATIC PRELOADER --- */}
       <AnimatePresence>
@@ -653,7 +652,7 @@ export default function Home() {
             transition={{ duration: 0.4 }}
             onMouseMove={handleReqMouseMove}
             onMouseLeave={handleReqMouseLeave}
-            className="fixed inset-0 z-[250] bg-[#000000] overflow-hidden isolate"
+            className="fixed inset-0 z-[250] bg-[#000000] overflow-hidden isolate pointer-events-auto"
           >
             {/* THE ENTITY — Massive Background, Shifted Up */}
             <div className="absolute right-0 top-0 w-[60vw] h-full z-0 pointer-events-none overflow-hidden">
@@ -758,7 +757,7 @@ export default function Home() {
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 120, opacity: 0 }}
             transition={{ type: "spring", stiffness: 80, damping: 18 }}
-            className="absolute bottom-16 left-0 w-full z-[250] px-12"
+            className="absolute bottom-16 left-0 w-full z-[250] px-12 pointer-events-auto"
           >
             <div className="flex items-end justify-center gap-10">
               {PRODUCTS.map((p, i) => (
@@ -793,7 +792,7 @@ export default function Home() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.35 }}
-            className="fixed inset-0 z-[300] bg-black/95 backdrop-blur-md"
+            className="fixed inset-0 z-[300] bg-black/95 backdrop-blur-md pointer-events-auto"
             onClick={() => setSelectedProduct(null)}
           >
             <motion.div
